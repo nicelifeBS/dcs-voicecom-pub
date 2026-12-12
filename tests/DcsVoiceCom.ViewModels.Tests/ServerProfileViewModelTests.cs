@@ -172,6 +172,103 @@ public class ServerProfileViewModelTests
     }
 
     [Fact]
+    public void Renaming_a_server_profile_cleans_the_name_and_keeps_its_servers()
+    {
+        using var ws = new Workspace();
+        ws.SaveTestJet();
+        ws.Store.Save(new Profile { Aircraft = "server-Fox3_ PvP_PvE", Servers = ["*Fox3: PvP/PvE*"] });
+        var dialogs = new FakeDialogs();
+        var vm = Create(ws, dialogs);
+        Assert.False(vm.RenameProfileCommand.CanExecute(vm.Profiles.Single(p => p.Name == "TestJet")));
+        Assert.False(vm.RenameProfileCommand.CanExecute(vm.Profiles.Single(p => p.Name == "common")));
+
+        var item = vm.Profiles.Single(p => p.IsServer);
+        Assert.True(vm.RenameProfileCommand.CanExecute(item));
+        dialogs.PromptAnswers.Enqueue("  [Fox3] | PvP ★ PvE  ");
+        vm.RenameProfileCommand.Execute(item);
+
+        Assert.Equal("Fox3_ PvP_PvE", dialogs.LastInitial);
+        Assert.Equal(["server-Fox3 PvP PvE"], ws.Store.ListServerProfiles());
+        Assert.Equal(["*Fox3: PvP/PvE*"], ws.Store.TryLoad("server-Fox3 PvP PvE")!.Servers);
+        Assert.Contains(vm.Profiles, p => p.Name == "server-Fox3 PvP PvE");
+        Assert.Equal(["Auto", "Fox3 PvP PvE"], vm.ServerOverrideOptions);
+    }
+
+    [Fact]
+    public void A_renamed_server_profile_still_turns_on_for_its_server()
+    {
+        using var ws = new Workspace();
+        ws.Store.Save(new Profile { Aircraft = "server-Reapers", Servers = ["ShadowReapers*"] });
+        var dialogs = new FakeDialogs();
+        var vm = Create(ws, dialogs);
+
+        dialogs.PromptAnswers.Enqueue("SR Modern");
+        vm.RenameProfileCommand.Execute(vm.Profiles.Single(p => p.IsServer));
+
+        Assert.Equal(["server-SR Modern"], ws.Store.MatchingServerProfiles(Reapers).Select(p => p.Aircraft));
+    }
+
+    [Fact]
+    public void Renaming_the_pinned_server_profile_moves_the_pin()
+    {
+        using var ws = new Workspace();
+        ws.Store.Save(new Profile { Aircraft = "server-Reapers", Servers = ["ShadowReapers*"] });
+        var dialogs = new FakeDialogs();
+        var runtime = new FakeRuntime { DcsAircraft = "TestJet" };
+        var vm = Create(ws, dialogs, runtime);
+        vm.SelectedServerOverride = "Reapers";
+        string? remembered = null;
+        vm.ServerOverrideChanged += p => remembered = p;
+
+        dialogs.PromptAnswers.Enqueue("Shadow Reapers");
+        vm.RenameProfileCommand.Execute(vm.Profiles.Single(p => p.IsServer));
+
+        Assert.Equal("Shadow Reapers", vm.SelectedServerOverride);
+        Assert.Equal(["Auto", "Shadow Reapers"], vm.ServerOverrideOptions);
+        Assert.Equal("server-Shadow Reapers", runtime.ServerOverride);
+        Assert.Equal("server-Shadow Reapers", remembered);
+    }
+
+    [Fact]
+    public void Renaming_the_selected_server_profile_keeps_it_selected_with_its_edits()
+    {
+        using var ws = new Workspace();
+        ws.Store.Save(new Profile { Aircraft = "server-Reapers", Servers = ["ShadowReapers*"] });
+        var dialogs = new FakeDialogs();
+        var vm = Create(ws, dialogs);
+        vm.SelectedProfile = vm.Profiles.Single(p => p.IsServer);
+        vm.ServersText = "ShadowReapers*\n65.109.30.115:*";
+
+        dialogs.PromptAnswers.Enqueue("Reapers PvE");
+        dialogs.ConfirmOrCancelAnswers.Enqueue(true); // save first
+        vm.RenameProfileCommand.Execute(null);
+
+        Assert.Equal("server-Reapers PvE", vm.SelectedProfile!.Name);
+        Assert.False(vm.IsDirty);
+        Assert.Equal(["ShadowReapers*", "65.109.30.115:*"], ws.Store.TryLoad("server-Reapers PvE")!.Servers);
+        Assert.False(ws.Store.Exists("server-Reapers"));
+    }
+
+    [Theory]
+    [InlineData("Alpha")] // taken
+    [InlineData("[*|*]")] // nothing left
+    [InlineData(null)] // cancelled
+    public void Rename_changes_nothing_when_the_name_is_taken_empty_or_cancelled(string? answer)
+    {
+        using var ws = new Workspace();
+        ws.Store.Save(new Profile { Aircraft = "server-Alpha", Servers = ["Alpha"] });
+        ws.Store.Save(new Profile { Aircraft = "server-Bravo", Servers = ["Bravo"] });
+        var dialogs = new FakeDialogs();
+        var vm = Create(ws, dialogs);
+
+        dialogs.PromptAnswers.Enqueue(answer);
+        vm.RenameProfileCommand.Execute(vm.Profiles.Single(p => p.Name == "server-Bravo"));
+
+        Assert.Equal(["server-Alpha", "server-Bravo"], ws.Store.ListServerProfiles());
+        Assert.Equal(["Bravo"], ws.Store.TryLoad("server-Bravo")!.Servers);
+    }
+
+    [Fact]
     public void Settings_install_and_remove_the_hook()
     {
         using var ws = new Workspace();

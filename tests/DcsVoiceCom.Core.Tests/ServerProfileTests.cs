@@ -217,4 +217,45 @@ public class ServerProfileTests
             }
         }
     }
+    [Theory]
+    [InlineData("[ShadowReapers] | PvE ★ 24/7", "ShadowReapers PvE 24 7")]
+    [InlineData("*Fox3: PvP/PvE*", "Fox3 PvP PvE")]
+    [InlineData("  Hoggit -- Georgia At War (v2.1)  ", "Hoggit -- Georgia At War (v2.1)")]
+    [InlineData("Über_Server.", "Über_Server")]
+    [InlineData("[*|*]", "")]
+    public void Server_labels_are_cleaned_to_readable_characters(string label, string expected) =>
+        Assert.Equal(expected, ProfileStore.CleanServerLabel(label));
+
+    [Fact]
+    public void Long_server_labels_are_cut()
+    {
+        var cleaned = ProfileStore.CleanServerLabel(new string('A', 30) + " " + new string('B', 30));
+        Assert.Equal(ProfileStore.MaxServerLabelLength, cleaned.Length);
+    }
+
+    [Fact]
+    public void Rename_moves_the_file_and_refuses_a_taken_name()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "dvc-rename-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new ProfileStore(dir);
+            store.Save(new Profile { Aircraft = "server-Old", Servers = ["Old*"] });
+            store.Save(new Profile { Aircraft = "server-Taken", Servers = ["Taken"] });
+
+            Assert.False(store.Rename("server-Old", "server-Taken"));
+            Assert.Equal(["Taken"], store.TryLoad("server-Taken")!.Servers);
+
+            Assert.True(store.Rename("server-Old", "server-New"));
+            Assert.False(store.Exists("server-Old"));
+            Assert.Equal(["Old*"], store.TryLoad("server-New")!.Servers);
+
+            Assert.True(store.Rename("server-New", "server-NEW"));
+            Assert.Equal(["server-NEW", "server-Taken"], store.ListServerProfiles());
+        }
+        finally
+        {
+            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        }
+    }
 }

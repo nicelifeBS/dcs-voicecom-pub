@@ -146,6 +146,7 @@ public sealed class MainViewModel : ObservableObject
 
         NewProfileCommand = new RelayCommand(NewProfile);
         NewServerProfileCommand = new RelayCommand(NewServerProfile);
+        RenameProfileCommand = new RelayCommand(p => RenameProfile(p as ProfileItemViewModel ?? SelectedProfile), p => CanRenameProfile(p as ProfileItemViewModel ?? SelectedProfile));
         DeleteProfileCommand = new RelayCommand(p => DeleteProfile(p as ProfileItemViewModel ?? SelectedProfile), p => CanDeleteProfile(p as ProfileItemViewModel ?? SelectedProfile));
         NewCommandCommand = new RelayCommand(NewCommand, () => _profile != null);
         OpenTtsValuesCommand = new RelayCommand(() => OpenTtsValues(pickMode: false), () => _profile != null);
@@ -179,6 +180,9 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand NewProfileCommand { get; }
     public RelayCommand NewServerProfileCommand { get; }
     public RelayCommand DeleteProfileCommand { get; }
+
+    /// <summary>Renames a server profile. Its server list stays, so it still turns on for the same servers.</summary>
+    public RelayCommand RenameProfileCommand { get; }
     public RelayCommand NewCommandCommand { get; }
 
     /// <summary>The TTS button: opens the profile's live values for Say steps.</summary>
@@ -255,6 +259,7 @@ public sealed class MainViewModel : ObservableObject
             _selectedProfile = value;
             OnPropertyChanged();
             DeleteProfileCommand.Refresh();
+            RenameProfileCommand.Refresh();
             LoadSelectedProfile();
         }
     }
@@ -835,6 +840,68 @@ public sealed class MainViewModel : ObservableObject
     {
         var cleaned = string.Join(' ', label.Replace('*', ' ').Split(' ', StringSplitOptions.RemoveEmptyEntries));
         return cleaned.Length > 0 ? Path.GetFileNameWithoutExtension(ProfileStore.FileNameFor(cleaned)) : "server";
+    }
+
+    private static bool CanRenameProfile(ProfileItemViewModel? item) => item is { IsServer: true };
+
+    /// <summary>
+    /// Gives a server profile a new name, cleaned of characters that make it hard to read. Only the file moves: the
+    /// server list decides when it turns on, so that doesn't change. A pin on it follows the new name.
+    /// </summary>
+    private void RenameProfile(ProfileItemViewModel? item)
+    {
+        if (!CanRenameProfile(item)) return;
+        var oldLabel = ProfileItemViewModel.ServerLabel(item!.Name);
+        var answer = _dialogs.Prompt("Rename server profile", "New name. Odd characters like [ ] | * are left out.", oldLabel);
+        if (answer is null) return;
+        var label = ProfileStore.CleanServerLabel(answer);
+        if (label.Length == 0)
+        {
+            Log.Add("WARN", $"\"{answer.Trim()}\" has nothing left to use as a name; {oldLabel} was not renamed");
+            return;
+        }
+        var newName = ProfileStore.ServerPrefix + label;
+        if (newName == item.Name) return;
+        if (Profiles.Any(p => !ReferenceEquals(p, item) && p.Name.Equals(newName, StringComparison.OrdinalIgnoreCase)))
+        {
+            Log.Add("WARN", $"A server profile named {label} exists already; {oldLabel} was not renamed");
+            return;
+        }
+        var wasSelected = ReferenceEquals(item, _selectedProfile);
+        if (wasSelected && !ConfirmDiscardOrSave()) return;
+        try
+        {
+            if (!_store.Rename(item.Name, newName))
+            {
+                Log.Add("WARN", $"A server profile named {label} exists already; {oldLabel} was not renamed");
+                return;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Add("ERROR", $"Could not rename {oldLabel}: {ex.Message}");
+            return;
+        }
+        Log.Add("INFO", label == answer.Trim()
+            ? $"Renamed server profile {oldLabel} to {label}"
+            : $"Renamed server profile {oldLabel} to {label} (cleaned from \"{answer.Trim()}\")");
+
+        var pinned = _selectedServerOverride == oldLabel;
+        if (pinned) _selectedServerOverride = label; // before the reload, so the old label isn't kept as an option
+        if (wasSelected)
+        {
+            IsDirty = false;
+            _selectedProfile = null;
+        }
+        ReloadProfileList();
+        if (wasSelected) SelectedProfile = Profiles.First(p => p.Name.Equals(newName, StringComparison.OrdinalIgnoreCase));
+        if (pinned)
+        {
+            OnPropertyChanged(nameof(SelectedServerOverride));
+            ServerOverrideChanged?.Invoke(newName);
+            if (_runtime != null) _ = RunAsync(() => _runtime.SetServerOverrideAsync(newName));
+        }
+        else if (_runtime != null) _ = RunAsync(() => _runtime.ReloadProfileAsync());
     }
 
     private static bool CanDeleteProfile(ProfileItemViewModel? item) =>
