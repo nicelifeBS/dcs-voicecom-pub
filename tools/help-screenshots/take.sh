@@ -78,7 +78,7 @@ marker "$SHOTS/main.png" "$OUT/main-window.png" \
 crop "$SHOTS/log.png" "$OUT/log.png" 16 620 1400 230
 
 # Editor: the UHF frequency command (a slot and an Enter value step). Hide the log first, so both actions fit.
-"$D" click 1245 36; "$D" wait 1
+"$D" click 1184 36; "$D" wait 1
 "$D" click 400 120; "$D" wait 1; "$D" type "uhf"; "$D" wait 2
 "$D" click 400 180; "$D" wait 3
 "$D" ss editor >/dev/null; check "$SHOTS/editor.png"

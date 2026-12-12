@@ -246,12 +246,16 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             if (SetProperty(ref _speechEngine, value))
             {
                 OnPropertyChanged(nameof(IsZipformer));
+                OnPropertyChanged(nameof(IsWhistle));
                 OnPropertyChanged(nameof(EngineNote));
             }
         }
     }
 
     public bool IsZipformer => SpeechEngine == SpeechEngines.Zipformer;
+
+    /// <summary>Shows the Whistle model folder only while Whistle is picked.</summary>
+    public bool IsWhistle => SpeechEngine == SpeechEngines.Whistle;
 
     /// <summary>What the chosen engine means for the user.</summary>
     public string EngineNote => IsZipformer
