@@ -73,6 +73,44 @@ public sealed class ProfileStore
         }
     }
 
+    /// <summary>Longest label a cleaned server profile name keeps.</summary>
+    public const int MaxServerLabelLength = 40;
+
+    /// <summary>
+    /// A server profile label that reads well: letters, digits, spaces and <c>- _ . ( )</c> stay; anything else
+    /// (brackets, <c>|</c>, <c>*</c>, symbols, emoji) becomes a space. Spaces are collapsed and the result is cut to
+    /// <see cref="MaxServerLabelLength"/> characters. Empty when nothing is left.
+    /// </summary>
+    public static string CleanServerLabel(string label)
+    {
+        var kept = new string(label.Select(c => char.IsLetterOrDigit(c) || c is '-' or '_' or '.' or '(' or ')' ? c : ' ').ToArray());
+        var cleaned = string.Join(' ', kept.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        if (cleaned.Length > MaxServerLabelLength) cleaned = cleaned[..MaxServerLabelLength].TrimEnd();
+        return cleaned.Trim('.', ' '); // Windows drops trailing dots from file names
+    }
+
+    /// <summary>
+    /// Moves <paramref name="oldName"/>'s file to <paramref name="newName"/>'s. Its content (a server profile's
+    /// server list included) stays as it is. False when the new name is taken by another file.
+    /// </summary>
+    public bool Rename(string oldName, string newName)
+    {
+        var from = PathFor(oldName);
+        var to = PathFor(newName);
+        if (string.Equals(from, to, StringComparison.Ordinal)) return true;
+        var caseOnly = string.Equals(from, to, StringComparison.OrdinalIgnoreCase);
+        if (!caseOnly && File.Exists(to)) return false;
+        if (caseOnly)
+        {
+            // Windows file names ignore case: go through a temporary name so the new spelling sticks.
+            var temp = from + ".rename";
+            File.Move(from, temp);
+            File.Move(temp, to);
+        }
+        else File.Move(from, to);
+        return true;
+    }
+
     public void Delete(string aircraft) => File.Delete(PathFor(aircraft));
 
     public bool Exists(string aircraft) => File.Exists(PathFor(aircraft));
