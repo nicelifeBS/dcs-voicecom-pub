@@ -23,6 +23,10 @@ Some commands only make sense on one multiplayer server, like its own F10 comms 
 
 Without `*` the whole name must match. Case doesn't matter.
 
+To rename a server profile, right-click it in the list → **Rename server profile…** (or press F2). Characters
+that are hard to read, like `[ ] | *` or symbols, are left out. It still turns on for the same servers, and stays
+pinned if it was.
+
 Commands are merged in this order: aircraft, then server profile, then *common*. If two have a command with
 the same name, the first one wins.
 
