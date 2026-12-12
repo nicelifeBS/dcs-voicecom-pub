@@ -6,12 +6,12 @@ namespace DcsVoiceCom.ViewModels.Tests;
 public class SpeechEngineSettingsTests
 {
     [Fact]
-    public void Whistle_is_the_default_and_the_boost_shows_only_for_zipformer()
+    public void Whistle_is_the_default_and_the_boost_and_model_folder_show_only_for_their_engine()
     {
         var vm = new SettingsViewModel(new AppSettings());
-        Assert.Equal((SpeechEngines.Whistle, false), (vm.SpeechEngine, vm.IsZipformer));
+        Assert.Equal((SpeechEngines.Whistle, false, true), (vm.SpeechEngine, vm.IsZipformer, vm.IsWhistle));
         vm.SpeechEngine = SpeechEngines.Zipformer;
-        Assert.True(vm.IsZipformer);
+        Assert.Equal((true, false), (vm.IsZipformer, vm.IsWhistle));
         Assert.Contains("150 MB", vm.EngineNote);
     }
 
