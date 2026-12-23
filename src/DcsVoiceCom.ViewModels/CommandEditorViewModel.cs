@@ -454,7 +454,7 @@ public sealed class CommandEditorViewModel : ObservableObject
     private string? AskKeys(string initial)
     {
         var editor = new KeyStepEditorViewModel(initial, record: initial.Length == 0);
-        return _dialogs.ShowKeys(editor) && editor.CanSave ? editor.Result : null;
+        return _dialogs.ShowKeys(editor) ? editor.Result : null;
     }
 
     private int? PromptMs(int initial)

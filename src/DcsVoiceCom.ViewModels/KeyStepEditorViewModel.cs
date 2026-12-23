@@ -44,7 +44,6 @@ public sealed class KeyStepEditorViewModel : ObservableObject
     public ObservableCollection<KeyCap> Caps { get; } = [];
 
     public bool IsRecording => _recorder != null;
-    public bool IsNotRecording => !IsRecording;
     public string RecordLabel => IsRecording ? "Stop" : "Record";
     public string Status => IsRecording ? "Press keys, together or one by one, then click Stop" : "Keys to press";
 
@@ -63,25 +62,15 @@ public sealed class KeyStepEditorViewModel : ObservableObject
     public string? Error
     {
         get => _error;
-        private set
-        {
-            if (SetProperty(ref _error, value)) OnPropertyChanged(nameof(HasError));
-        }
+        private set => SetProperty(ref _error, value);
     }
-
-    public bool HasError => Error != null;
 
     /// <summary>Tells the user when a key has another name on their keyboard, e.g. Y and Z on a German one.</summary>
     public string? Note
     {
         get => _note;
-        private set
-        {
-            if (SetProperty(ref _note, value)) OnPropertyChanged(nameof(HasNote));
-        }
+        private set => SetProperty(ref _note, value);
     }
-
-    public bool HasNote => Note != null;
 
     public bool CanSave => !IsRecording && (_chord != null || HasPlaceholder);
 
@@ -136,7 +125,6 @@ public sealed class KeyStepEditorViewModel : ObservableObject
     private void RecordingChanged()
     {
         OnPropertyChanged(nameof(IsRecording));
-        OnPropertyChanged(nameof(IsNotRecording));
         OnPropertyChanged(nameof(RecordLabel));
         OnPropertyChanged(nameof(Status));
         OnPropertyChanged(nameof(Hint));

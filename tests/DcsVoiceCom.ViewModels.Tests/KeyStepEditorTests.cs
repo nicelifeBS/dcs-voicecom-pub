@@ -72,7 +72,7 @@ public class KeyStepEditorTests
     {
         var vm = new KeyStepEditorViewModel("", record: false);
         Assert.False(vm.CanSave);
-        Assert.False(vm.HasError);
+        Assert.Null(vm.Error);
         vm.Text = "right shift-home";
         Assert.Equal("RShift+Home", vm.Result);
         vm.Text = "Hyper+G";
@@ -88,10 +88,10 @@ public class KeyStepEditorTests
     {
         var vm = new KeyStepEditorViewModel("", record: true);
         vm.HandleKey(0x7A, false, up: false);
-        Assert.True(vm.HasError);
+        Assert.NotNull(vm.Error);
         Assert.True(vm.IsRecording);
         RecordRightShiftHome(vm);
-        Assert.False(vm.HasError);
+        Assert.Null(vm.Error);
         vm.StopRecording();
         Assert.Equal("RShift+Home", vm.Result);
     }
@@ -147,6 +147,6 @@ public class KeyStepEditorTests
         var vm = new KeyStepEditorViewModel("LCtrl+Y", record: false) { LocalCharacter = k => k.Name == "Y" ? 'z' : null };
         Assert.Equal("DCS uses US key names: Y is the Z key on your keyboard.", vm.Note);
         vm.Text = "LCtrl+G";
-        Assert.False(vm.HasNote);
+        Assert.Null(vm.Note);
     }
 }

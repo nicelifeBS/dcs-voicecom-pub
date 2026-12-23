@@ -21,11 +21,7 @@ public partial class KeyWindow : Window
         Loaded += (_, _) => UpdateHook();
         // The hook takes every key on the PC: never leave it on for another window.
         Deactivated += (_, _) => editor.StopRecording();
-        Closed += (_, _) =>
-        {
-            editor.PropertyChanged -= Editor_PropertyChanged;
-            _hook.Dispose();
-        };
+        Closed += (_, _) => _hook.Dispose();
     }
 
     private void Editor_PropertyChanged(object? sender, PropertyChangedEventArgs e)

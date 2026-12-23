@@ -24,7 +24,7 @@ to `RShift+Home` still has to be checked on Windows (step 0).
 | Start | **+ Key** starts recording at once. *Edit* shows the current keys; press **Record** to change them. |
 | End | Click **Stop** with the mouse, or press Esc twice within half a second (those two are not recorded). The result is every key pressed since **Record**, together or one by one, modifiers first. Recording again starts over. |
 | Modifier only | Allowed (`RShift` alone). |
-| Esc, Enter, Tab, Space | Recorded like any other key while recording. Enter and Space never press Record, Stop or OK; those are mouse only. |
+| Esc, Enter, Tab, Space | Recorded like any other key while recording. Record and Stop are mouse only. Enter presses OK when not recording. |
 | Nothing pressed | The old keys stay. |
 | Switching windows | Same as **Stop**. |
 | Typing | Still possible, for keys the user's keyboard doesn't have. |

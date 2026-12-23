@@ -38,10 +38,10 @@ public sealed class KeyboardHook(Action<ushort, bool, bool> onKey) : IDisposable
 
     public void Dispose() => Stop();
 
-    /// <summary>What a key types on the current keyboard layout, or null when it types nothing.</summary>
+    /// <summary>What a key types on the current keyboard layout, or null when it types nothing. Not for extended keys.</summary>
     public static char? LocalCharacter(ScanKey key)
     {
-        var virtualKey = MapVirtualKey(key.ScanCode | (key.Extended ? 0xE000u : 0), MapScanToVirtualKey);
+        var virtualKey = MapVirtualKey(key.ScanCode, MapScanToVirtualKey);
         // The top bit marks a dead key such as ^; the character is in the low word.
         var character = (char)(MapVirtualKey(virtualKey, MapVirtualKeyToChar) & 0xFFFF);
         return character > ' ' ? character : null;
