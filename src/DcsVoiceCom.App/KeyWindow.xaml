@@ -7,10 +7,11 @@
         ShowInTaskbar="False" Style="{StaticResource {x:Type Window}}">
   <Window.Resources>
     <local:BoolToVisibility x:Key="Visible" />
+    <local:NotEmptyToVisibility x:Key="NotEmpty" />
   </Window.Resources>
   <StackPanel Margin="20">
     <DockPanel>
-      <!-- Mouse only: Enter and Space are keys to record, so they must not press Record, Stop or OK. -->
+      <!-- Mouse only: Enter and Space are keys to record, so they must not press Record or Stop. -->
       <Button DockPanel.Dock="Right" Focusable="False" Content="{Binding RecordLabel}" Command="{Binding RecordCommand}" MinWidth="80"
               ToolTip="Record the keys you press" />
       <TextBlock Text="{Binding Status}" VerticalAlignment="Center" />
@@ -58,18 +59,18 @@
       </ItemsControl>
     </Border>
     <TextBlock Text="{Binding Error}" Foreground="{StaticResource Bad}" TextWrapping="Wrap" Margin="0,8,0,0"
-               Visibility="{Binding HasError, Converter={StaticResource Visible}}" />
+               Visibility="{Binding Error, Converter={StaticResource NotEmpty}}" />
     <TextBlock Text="{Binding Note}" Foreground="{StaticResource Accent}" TextWrapping="Wrap" Margin="0,8,0,0"
-               Visibility="{Binding HasNote, Converter={StaticResource Visible}}" />
+               Visibility="{Binding Note, Converter={StaticResource NotEmpty}}" />
     <DockPanel Margin="0,14,0,0">
       <TextBlock Text="Or type" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="0,0,10,0" />
-      <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsNotRecording}"
+      <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsRecording}"
                ToolTip="For example RShift+Home, LAlt+F1 or Space" />
     </DockPanel>
     <TextBlock Text="{Binding Hint}" Style="{StaticResource MutedText}" Margin="0,8,0,0" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
       <Button Content="Cancel" IsCancel="True" Margin="0,0,8,0" MinWidth="80" />
-      <Button Content="OK" Focusable="False" Style="{StaticResource Primary}" MinWidth="80"
+      <Button Content="OK" IsDefault="True" Style="{StaticResource Primary}" MinWidth="80"
               IsEnabled="{Binding CanSave}" Click="Ok_Click" />
     </StackPanel>
   </StackPanel>

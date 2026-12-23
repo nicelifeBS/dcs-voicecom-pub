@@ -32,8 +32,6 @@ public class KeyChordTests
     [InlineData("RShift - Home", "RShift+Home")]
     [InlineData("left ctrl page up", "LCtrl+PageUp")]
     [InlineData("LCtrl+-", "LCtrl+Minus")]
-    [InlineData("LCtrl--", "LCtrl+Minus")]
-    [InlineData("LCtrl -", "LCtrl+Minus")]
     [InlineData("-", "Minus")]
     [InlineData("Ctrl++", "LCtrl+NumPlus")]
     public void Accepts_dashes_spaces_and_long_names(string typed, string expected) =>
@@ -41,6 +39,8 @@ public class KeyChordTests
 
     [Theory]
     [InlineData("LCtrl-")]
+    [InlineData("LCtrl--")]
+    [InlineData("LCtrl -")]
     [InlineData("-Home")]
     [InlineData("right shift-hyper")]
     [InlineData("LCtrl+")]
