@@ -46,7 +46,7 @@ public sealed class KeyStepEditorViewModel : ObservableObject
     public bool IsRecording => _recorder != null;
     public bool IsNotRecording => !IsRecording;
     public string RecordLabel => IsRecording ? "Stop" : "Record";
-    public string Status => IsRecording ? "Press the keys, then let go…" : "Keys to press";
+    public string Status => IsRecording ? "Press the keys, then click Stop" : "Keys to press";
 
     public string Text
     {
@@ -97,11 +97,16 @@ public sealed class KeyStepEditorViewModel : ObservableObject
         RecordingChanged();
     }
 
-    /// <summary>Stops without a result: the keys from before stay.</summary>
+    /// <summary>Stops and takes the recorded keys. When nothing was pressed, the keys from before stay.</summary>
     public void StopRecording(string? error = null)
     {
-        if (!IsRecording) return;
+        if (_recorder is not { } recorder) return;
         _recorder = null;
+        if (recorder.Chord is { Keys.Count: > 0 } chord)
+        {
+            _text = chord.ToString();
+            OnPropertyChanged(nameof(Text));
+        }
         Check();
         if (error != null) Error = error;
         RecordingChanged();
@@ -116,16 +121,9 @@ public sealed class KeyStepEditorViewModel : ObservableObject
             case KeyRecorderResult.Unknown:
                 Error = "This key can't be used. Try another one.";
                 break;
-            case KeyRecorderResult.Changed:
+            case KeyRecorderResult.Changed or KeyRecorderResult.Done:
                 if (!up) Error = null;
                 ShowCaps(recorder.Chord);
-                break;
-            case KeyRecorderResult.Done:
-                _recorder = null;
-                _text = recorder.Chord.ToString();
-                OnPropertyChanged(nameof(Text));
-                Check();
-                RecordingChanged();
                 break;
         }
     }

@@ -22,10 +22,11 @@ to `RShift+Home` still has to be checked on Windows (step 0).
 |---|---|
 | Where | A new Key window for **+ Key** and for *Edit* on a key step. It replaces the text prompt. |
 | Start | **+ Key** starts recording at once. *Edit* shows the current keys; press **Record** to change them. |
-| End | When all keys are released. The result is everything pressed in between, modifiers first. |
+| End | Click **Stop** with the mouse. The result is the last chord: everything pressed until all keys were up, modifiers first. Pressing new keys replaces it. |
 | Modifier only | Allowed (`RShift` alone). |
-| Esc, Enter, Tab, Space | Recorded like any other key while recording. Afterwards they work the window as usual. |
-| Cancel recording | Click **Stop**, or switch to another window. The old keys stay. |
+| Esc, Enter, Tab, Space | Recorded like any other key while recording. Enter and Space never press Record, Stop or OK; those are mouse only. |
+| Nothing pressed | The old keys stay. |
+| Switching windows | Same as **Stop**. |
 | Typing | Still possible, for keys the user's keyboard doesn't have. |
 | Keyboard layout | Keys are saved by position with US names, as today. On a German keyboard the `Z` key records as `Y`. The window says so when the names differ. |
 | File format | No change. Old profiles keep working. |

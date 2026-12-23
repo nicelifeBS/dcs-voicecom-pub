@@ -37,6 +37,17 @@ public class KeyRecorderTests
     }
 
     [Fact]
+    public void Keys_pressed_after_all_were_up_replace_the_chord()
+    {
+        Down(0x36, true);
+        Up(0x36, true);
+        Assert.Equal("RShift", _recorder.Chord.ToString());
+        Down(0x1D);
+        Down(0x22);
+        Assert.Equal("LCtrl+G", _recorder.Chord.ToString());
+    }
+
+    [Fact]
     public void Same_code_differs_by_extended_flag()
     {
         Down(0x47);

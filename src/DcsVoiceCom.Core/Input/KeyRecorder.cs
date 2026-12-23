@@ -11,11 +11,14 @@ public enum KeyRecorderResult
     /// <summary>A key that can't be sent to DCS; keep recording.</summary>
     Unknown,
 
-    /// <summary>Every key is up again: <see cref="KeyRecorder.Chord"/> is complete.</summary>
+    /// <summary>Every key is up again. The next key starts a new chord.</summary>
     Done,
 }
 
-/// <summary>Builds one <see cref="KeyChord"/> from key events: everything pressed until all keys are up again.</summary>
+/// <summary>
+/// Builds a <see cref="KeyChord"/> from key events: everything pressed until all keys are up again. Pressing keys
+/// after that replaces it, so the last chord counts.
+/// </summary>
 public sealed class KeyRecorder
 {
     private readonly List<ScanKey> _pressed = [];
@@ -39,6 +42,7 @@ public sealed class KeyRecorder
             if (!_held.Remove(key)) return KeyRecorderResult.Ignored;
             return _held.Count == 0 ? KeyRecorderResult.Done : KeyRecorderResult.Changed;
         }
+        if (_held.Count == 0) _pressed.Clear();
         if (!_held.Add(key)) return KeyRecorderResult.Ignored;
         if (!_pressed.Contains(key)) _pressed.Add(key);
         return KeyRecorderResult.Changed;

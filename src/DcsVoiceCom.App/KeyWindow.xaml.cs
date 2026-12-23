@@ -18,11 +18,7 @@ public partial class KeyWindow : Window
         editor.LocalCharacter = KeyboardHook.LocalCharacter;
         _hook = new KeyboardHook(editor.HandleKey);
         editor.PropertyChanged += Editor_PropertyChanged;
-        Loaded += (_, _) =>
-        {
-            RecordButton.Focus();
-            UpdateHook();
-        };
+        Loaded += (_, _) => UpdateHook();
         // The hook takes every key on the PC: never leave it on for another window.
         Deactivated += (_, _) => editor.StopRecording();
         Closed += (_, _) =>
@@ -35,8 +31,6 @@ public partial class KeyWindow : Window
     private void Editor_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(KeyStepEditorViewModel.IsRecording) && IsLoaded) UpdateHook();
-        // After a recording, Enter saves it.
-        if (e.PropertyName == nameof(KeyStepEditorViewModel.CanSave) && _editor.CanSave && RecordButton.IsFocused) OkButton.Focus();
     }
 
     private void UpdateHook()

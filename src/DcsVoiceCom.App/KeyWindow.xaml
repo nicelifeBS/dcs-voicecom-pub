@@ -10,7 +10,8 @@
   </Window.Resources>
   <StackPanel Margin="20">
     <DockPanel>
-      <Button x:Name="RecordButton" DockPanel.Dock="Right" Content="{Binding RecordLabel}" Command="{Binding RecordCommand}" MinWidth="80"
+      <!-- Mouse only: Enter and Space are keys to record, so they must not press Record, Stop or OK. -->
+      <Button DockPanel.Dock="Right" Focusable="False" Content="{Binding RecordLabel}" Command="{Binding RecordCommand}" MinWidth="80"
               ToolTip="Record the keys you press" />
       <TextBlock Text="{Binding Status}" VerticalAlignment="Center" />
     </DockPanel>
@@ -68,7 +69,7 @@
     <TextBlock Text="DCS must have focus when the step runs." Style="{StaticResource MutedText}" Margin="0,8,0,0" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
       <Button Content="Cancel" IsCancel="True" Margin="0,0,8,0" MinWidth="80" />
-      <Button x:Name="OkButton" Content="OK" IsDefault="True" Style="{StaticResource Primary}" MinWidth="80"
+      <Button Content="OK" Focusable="False" Style="{StaticResource Primary}" MinWidth="80"
               IsEnabled="{Binding CanSave}" Click="Ok_Click" />
     </StackPanel>
   </StackPanel>
