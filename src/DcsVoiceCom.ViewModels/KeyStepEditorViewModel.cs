@@ -48,7 +48,7 @@ public sealed class KeyStepEditorViewModel : ObservableObject
     public string RecordLabel => IsRecording ? "Stop" : "Record";
     public string Status => IsRecording ? "Press keys, together or one by one, then click Stop" : "Keys to press";
 
-    public string Hint => IsRecording ? "Pressing Esc twice quickly also stops." : "DCS must have focus when the step runs.";
+    public string Hint => IsRecording ? "Press a key again to remove it. Esc twice quickly also stops." : "DCS must have focus when the step runs.";
 
     public string Text
     {

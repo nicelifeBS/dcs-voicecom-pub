@@ -45,9 +45,21 @@ public class KeyRecorderTests
         Up(0x5B, true);
         Down(0x21);
         Up(0x21);
-        Down(0x1D); // again: counts once
-        Up(0x1D);
         Assert.Equal("LCtrl+LWin+F", _recorder.Chord.ToString());
+    }
+
+    [Fact]
+    public void Second_press_removes_the_key_and_a_third_adds_it_again()
+    {
+        Down(0x1D);
+        Down(0x22);
+        Up(0x22);
+        Assert.Equal(KeyRecorderResult.Changed, Down(0x22));
+        Assert.Equal(KeyRecorderResult.Ignored, Down(0x22)); // key repeat does not bring it back
+        Up(0x22);
+        Assert.Equal("LCtrl", _recorder.Chord.ToString());
+        Down(0x22);
+        Assert.Equal("LCtrl+G", _recorder.Chord.ToString());
     }
 
     private sealed class FakeTime : TimeProvider
@@ -78,7 +90,7 @@ public class KeyRecorderTests
     }
 
     [Fact]
-    public void Esc_twice_slowly_or_with_a_key_between_is_just_esc()
+    public void Esc_twice_slowly_or_with_a_key_between_does_not_stop()
     {
         var time = new FakeTime();
         var recorder = new KeyRecorder(time);
@@ -90,7 +102,15 @@ public class KeyRecorderTests
         time.Ms = 600;
         recorder.Handle(0x01, false, up: false);
         Assert.Equal(KeyRecorderResult.Changed, recorder.Handle(0x01, false, up: true));
-        Assert.Equal("Esc+G", recorder.Chord.ToString());
+        Assert.Equal("G+Esc", recorder.Chord.ToString()); // added, removed, added
+
+        // A double Esc now stops and leaves the recorded Esc alone.
+        time.Ms = 2000;
+        recorder.Handle(0x01, false, up: false);
+        recorder.Handle(0x01, false, up: true);
+        recorder.Handle(0x01, false, up: false);
+        Assert.Equal(KeyRecorderResult.Stopped, recorder.Handle(0x01, false, up: true));
+        Assert.Equal("G+Esc", recorder.Chord.ToString());
     }
 
     [Fact]

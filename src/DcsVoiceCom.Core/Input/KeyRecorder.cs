@@ -16,8 +16,8 @@ public enum KeyRecorderResult
 }
 
 /// <summary>
-/// Builds a <see cref="KeyChord"/> from key events: every key pressed so far, each once. It makes no difference
-/// whether the keys are held together or pressed and released one by one.
+/// Builds a <see cref="KeyChord"/> from key events: every key pressed so far. It makes no difference whether
+/// the keys are held together or pressed and released one by one. Pressing a key again takes it out.
 /// </summary>
 public sealed class KeyRecorder(TimeProvider? time = null)
 {
@@ -30,7 +30,7 @@ public sealed class KeyRecorder(TimeProvider? time = null)
     private readonly List<ScanKey> _pressed = [];
     private readonly HashSet<ScanKey> _held = [];
     private long? _lastEscape;
-    private bool _escapeAdded;
+    private List<ScanKey> _beforeEscape = [];
     private bool _stopping;
 
     /// <summary>The keys so far, modifiers first, each group in the order pressed.</summary>
@@ -51,17 +51,17 @@ public sealed class KeyRecorder(TimeProvider? time = null)
             if (!_held.Remove(key)) return KeyRecorderResult.Ignored;
             // Stop on the key-up: a held Esc would otherwise repeat into the window and close it.
             if (key.ScanCode != Escape || !_stopping) return KeyRecorderResult.Changed;
-            if (_escapeAdded) _pressed.Remove(key);
+            _pressed.Clear();
+            _pressed.AddRange(_beforeEscape);
             return KeyRecorderResult.Stopped;
         }
         if (!_held.Add(key)) return KeyRecorderResult.Ignored;
-        var added = !_pressed.Contains(key);
-        if (added) _pressed.Add(key);
-        CountEscape(key, added);
+        CountEscape(key);
+        if (!_pressed.Remove(key)) _pressed.Add(key);
         return KeyRecorderResult.Changed;
     }
 
-    private void CountEscape(ScanKey key, bool added)
+    private void CountEscape(ScanKey key)
     {
         if (key.ScanCode != Escape)
         {
@@ -70,7 +70,7 @@ public sealed class KeyRecorder(TimeProvider? time = null)
             return;
         }
         _stopping = _lastEscape is { } last && _time.GetElapsedTime(last) <= DoubleEscape;
-        if (!_stopping) _escapeAdded = added;
+        if (!_stopping) _beforeEscape = [.. _pressed];
         _lastEscape = _time.GetTimestamp();
     }
 }

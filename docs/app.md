@@ -27,7 +27,7 @@ stand-ins, and DCS, DCS-BIOS definitions and speech are offline.
   problems in red, Enabled/Critical, and the steps in order: reorder, edit, remove, *skip if already* on DCS-BIOS
   steps, + Key, + Wait, + Say, + Enter value, and *Edit as JSON* for `if`/`wait_for`/`bios_until`. Double-click a step to edit it.
 - **Key window:** opens from *+ Key* (recording at once) or a key step's Edit. Shows the pressed keys, lit while held;
-  keys add up, held together or pressed one by one, until a click on **Stop** or Esc twice within half a second. Recording again starts over. Or type the names. The Record, Stop and OK buttons are mouse
+  keys add up, held together or pressed one by one, until a click on **Stop** or Esc twice within half a second. Pressing a key again removes it; recording again starts over. Or type the names. The Record, Stop and OK buttons are mouse
   only, so Enter and Space can be recorded. A keyboard hook runs only while
   recording and stops when the window loses focus. A note shows keys that are named differently on the user's layout.
 - **Say window:** opens from *+ Say* or a say step's Edit. A text field with the hint "Use {slot} for spoken values",
