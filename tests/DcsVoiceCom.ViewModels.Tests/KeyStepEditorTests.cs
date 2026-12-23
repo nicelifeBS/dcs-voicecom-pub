@@ -97,7 +97,26 @@ public class KeyStepEditorTests
     }
 
     [Fact]
-    public void Enter_is_recorded_and_the_last_keys_count()
+    public void Esc_twice_stops_like_the_stop_button()
+    {
+        var vm = new KeyStepEditorViewModel("F1", record: true);
+        void EscTwice()
+        {
+            for (var i = 0; i < 4; i++) vm.HandleKey(0x01, false, up: i % 2 == 1);
+        }
+        EscTwice();
+        Assert.False(vm.IsRecording);
+        Assert.Equal("F1", vm.Result); // nothing recorded: the old keys stay
+
+        vm.StartRecording();
+        RecordRightShiftHome(vm);
+        EscTwice();
+        Assert.False(vm.IsRecording);
+        Assert.Equal("RShift+Home", vm.Result);
+    }
+
+    [Fact]
+    public void Enter_is_recorded_and_recording_again_starts_over()
     {
         var vm = new KeyStepEditorViewModel("F1", record: true);
         RecordRightShiftHome(vm);
@@ -105,7 +124,12 @@ public class KeyStepEditorTests
         vm.HandleKey(0x1C, false, up: true);
         Assert.True(vm.IsRecording);
         vm.StopRecording();
-        Assert.Equal("Enter", vm.Result);
+        Assert.Equal("RShift+Home+Enter", vm.Result);
+
+        vm.StartRecording();
+        RecordRightShiftHome(vm);
+        vm.StopRecording();
+        Assert.Equal("RShift+Home", vm.Result);
     }
 
     [Fact]

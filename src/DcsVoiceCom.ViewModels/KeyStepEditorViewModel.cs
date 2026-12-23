@@ -46,7 +46,9 @@ public sealed class KeyStepEditorViewModel : ObservableObject
     public bool IsRecording => _recorder != null;
     public bool IsNotRecording => !IsRecording;
     public string RecordLabel => IsRecording ? "Stop" : "Record";
-    public string Status => IsRecording ? "Press the keys, then click Stop" : "Keys to press";
+    public string Status => IsRecording ? "Press keys, together or one by one, then click Stop" : "Keys to press";
+
+    public string Hint => IsRecording ? "Pressing Esc twice quickly also stops." : "DCS must have focus when the step runs.";
 
     public string Text
     {
@@ -121,9 +123,12 @@ public sealed class KeyStepEditorViewModel : ObservableObject
             case KeyRecorderResult.Unknown:
                 Error = "This key can't be used. Try another one.";
                 break;
-            case KeyRecorderResult.Changed or KeyRecorderResult.Done:
+            case KeyRecorderResult.Changed:
                 if (!up) Error = null;
                 ShowCaps(recorder.Chord);
+                break;
+            case KeyRecorderResult.Stopped:
+                StopRecording();
                 break;
         }
     }
@@ -134,6 +139,7 @@ public sealed class KeyStepEditorViewModel : ObservableObject
         OnPropertyChanged(nameof(IsNotRecording));
         OnPropertyChanged(nameof(RecordLabel));
         OnPropertyChanged(nameof(Status));
+        OnPropertyChanged(nameof(Hint));
         OnPropertyChanged(nameof(CanSave));
     }
 

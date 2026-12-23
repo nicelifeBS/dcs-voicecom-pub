@@ -66,7 +66,7 @@
       <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsNotRecording}"
                ToolTip="For example RShift+Home, LAlt+F1 or Space" />
     </DockPanel>
-    <TextBlock Text="DCS must have focus when the step runs." Style="{StaticResource MutedText}" Margin="0,8,0,0" />
+    <TextBlock Text="{Binding Hint}" Style="{StaticResource MutedText}" Margin="0,8,0,0" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
       <Button Content="Cancel" IsCancel="True" Margin="0,0,8,0" MinWidth="80" />
       <Button Content="OK" Focusable="False" Style="{StaticResource Primary}" MinWidth="80"

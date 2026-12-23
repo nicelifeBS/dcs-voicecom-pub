@@ -21,7 +21,7 @@ public class KeyRecorderTests
             var recorder = new KeyRecorder();
             var (code, extended) = Reported(key);
             Assert.Equal(KeyRecorderResult.Changed, recorder.Handle(code, extended, up: false));
-            Assert.Equal(KeyRecorderResult.Done, recorder.Handle(code, extended, up: true));
+            Assert.Equal(KeyRecorderResult.Changed, recorder.Handle(code, extended, up: true));
             Assert.Equal([key], recorder.Chord.Keys);
         }
     }
@@ -32,19 +32,65 @@ public class KeyRecorderTests
         Down(0x36, true);
         Down(0x47, true);
         Assert.Equal(KeyRecorderResult.Changed, Up(0x36, true));
-        Assert.Equal(KeyRecorderResult.Done, Up(0x47, true));
+        Assert.Equal(KeyRecorderResult.Changed, Up(0x47, true));
         Assert.Equal("RShift+Home", _recorder.Chord.ToString());
     }
 
     [Fact]
-    public void Keys_pressed_after_all_were_up_replace_the_chord()
+    public void Keys_pressed_one_by_one_add_up()
     {
-        Down(0x36, true);
-        Up(0x36, true);
-        Assert.Equal("RShift", _recorder.Chord.ToString());
         Down(0x1D);
-        Down(0x22);
-        Assert.Equal("LCtrl+G", _recorder.Chord.ToString());
+        Up(0x1D);
+        Down(0x5B, true);
+        Up(0x5B, true);
+        Down(0x21);
+        Up(0x21);
+        Down(0x1D); // again: counts once
+        Up(0x1D);
+        Assert.Equal("LCtrl+LWin+F", _recorder.Chord.ToString());
+    }
+
+    private sealed class FakeTime : TimeProvider
+    {
+        public long Ms { get; set; }
+        public override long TimestampFrequency => 1000;
+        public override long GetTimestamp() => Ms;
+    }
+
+    [Fact]
+    public void Esc_twice_quickly_stops_and_leaves_no_esc()
+    {
+        var time = new FakeTime();
+        var recorder = new KeyRecorder(time);
+        KeyRecorderResult Tap(ushort code, int waitMs)
+        {
+            recorder.Handle(code, false, up: false);
+            recorder.Handle(code, false, up: false); // key repeat is no second press
+            var result = recorder.Handle(code, false, up: true);
+            time.Ms += waitMs;
+            return result;
+        }
+
+        Assert.Equal(KeyRecorderResult.Changed, Tap(0x22, 100));
+        Assert.Equal(KeyRecorderResult.Changed, Tap(0x01, 300));
+        Assert.Equal(KeyRecorderResult.Stopped, Tap(0x01, 0));
+        Assert.Equal("G", recorder.Chord.ToString());
+    }
+
+    [Fact]
+    public void Esc_twice_slowly_or_with_a_key_between_is_just_esc()
+    {
+        var time = new FakeTime();
+        var recorder = new KeyRecorder(time);
+        foreach (var code in new ushort[] { 0x01, 0x22, 0x01 })
+        {
+            recorder.Handle(code, false, up: false);
+            Assert.Equal(KeyRecorderResult.Changed, recorder.Handle(code, false, up: true));
+        }
+        time.Ms = 600;
+        recorder.Handle(0x01, false, up: false);
+        Assert.Equal(KeyRecorderResult.Changed, recorder.Handle(0x01, false, up: true));
+        Assert.Equal("Esc+G", recorder.Chord.ToString());
     }
 
     [Fact]
@@ -70,7 +116,7 @@ public class KeyRecorderTests
     {
         Down(0x36, true);
         Assert.Equal(KeyRecorderResult.Ignored, Down(0x36, true));
-        Assert.Equal(KeyRecorderResult.Done, Up(0x36, true));
+        Assert.Equal(KeyRecorderResult.Changed, Up(0x36, true));
         Assert.Equal("RShift", _recorder.Chord.ToString());
     }
 
@@ -80,7 +126,7 @@ public class KeyRecorderTests
         Assert.Equal(KeyRecorderResult.Ignored, Down(0x21D));
         Down(0x38, true);
         Assert.Equal(KeyRecorderResult.Ignored, Up(0x21D));
-        Assert.Equal(KeyRecorderResult.Done, Up(0x38, true));
+        Assert.Equal(KeyRecorderResult.Changed, Up(0x38, true));
         Assert.Equal("RAlt", _recorder.Chord.ToString());
     }
 
@@ -92,7 +138,7 @@ public class KeyRecorderTests
         Down(0x47);
         Up(0x47);
         Assert.Equal(KeyRecorderResult.Ignored, Down(0x22A));
-        Assert.Equal(KeyRecorderResult.Done, Up(0x2A));
+        Assert.Equal(KeyRecorderResult.Changed, Up(0x2A));
         Assert.Equal("LShift+Num7", _recorder.Chord.ToString());
     }
 

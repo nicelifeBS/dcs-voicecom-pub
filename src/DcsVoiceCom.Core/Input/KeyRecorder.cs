@@ -11,18 +11,27 @@ public enum KeyRecorderResult
     /// <summary>A key that can't be sent to DCS; keep recording.</summary>
     Unknown,
 
-    /// <summary>Every key is up again. The next key starts a new chord.</summary>
-    Done,
+    /// <summary>Esc was pressed twice quickly: stop recording. Those two are not in the chord.</summary>
+    Stopped,
 }
 
 /// <summary>
-/// Builds a <see cref="KeyChord"/> from key events: everything pressed until all keys are up again. Pressing keys
-/// after that replaces it, so the last chord counts.
+/// Builds a <see cref="KeyChord"/> from key events: every key pressed so far, each once. It makes no difference
+/// whether the keys are held together or pressed and released one by one.
 /// </summary>
-public sealed class KeyRecorder
+public sealed class KeyRecorder(TimeProvider? time = null)
 {
+    /// <summary>Two Esc presses at most this far apart stop the recording.</summary>
+    public static readonly TimeSpan DoubleEscape = TimeSpan.FromMilliseconds(500);
+
+    private const ushort Escape = 0x01;
+
+    private readonly TimeProvider _time = time ?? TimeProvider.System;
     private readonly List<ScanKey> _pressed = [];
     private readonly HashSet<ScanKey> _held = [];
+    private long? _lastEscape;
+    private bool _escapeAdded;
+    private bool _stopping;
 
     /// <summary>The keys so far, modifiers first, each group in the order pressed.</summary>
     public KeyChord Chord => new([.. _pressed.Where(k => k.IsModifier), .. _pressed.Where(k => !k.IsModifier)]);
@@ -40,11 +49,28 @@ public sealed class KeyRecorder
         if (up)
         {
             if (!_held.Remove(key)) return KeyRecorderResult.Ignored;
-            return _held.Count == 0 ? KeyRecorderResult.Done : KeyRecorderResult.Changed;
+            // Stop on the key-up: a held Esc would otherwise repeat into the window and close it.
+            if (key.ScanCode != Escape || !_stopping) return KeyRecorderResult.Changed;
+            if (_escapeAdded) _pressed.Remove(key);
+            return KeyRecorderResult.Stopped;
         }
-        if (_held.Count == 0) _pressed.Clear();
         if (!_held.Add(key)) return KeyRecorderResult.Ignored;
-        if (!_pressed.Contains(key)) _pressed.Add(key);
+        var added = !_pressed.Contains(key);
+        if (added) _pressed.Add(key);
+        CountEscape(key, added);
         return KeyRecorderResult.Changed;
+    }
+
+    private void CountEscape(ScanKey key, bool added)
+    {
+        if (key.ScanCode != Escape)
+        {
+            _lastEscape = null;
+            _stopping = false;
+            return;
+        }
+        _stopping = _lastEscape is { } last && _time.GetElapsedTime(last) <= DoubleEscape;
+        if (!_stopping) _escapeAdded = added;
+        _lastEscape = _time.GetTimestamp();
     }
 }
