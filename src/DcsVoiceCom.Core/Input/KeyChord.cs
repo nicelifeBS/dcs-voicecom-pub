@@ -39,9 +39,8 @@ public sealed partial record KeyChord(IReadOnlyList<ScanKey> Keys)
     /// <summary>Keys written as words split by "-" or spaces, e.g. "right shift-home"; null when a word is no key.</summary>
     private static List<ScanKey>? ParseLoose(string part)
     {
-        // A "-" after a separator is the minus key ("Ctrl--"); a dangling one ("Ctrl-") is an error.
-        var minus = TrailingMinus().Match(part);
-        var words = Separator().Split(minus.Success ? part[..minus.Index] : part);
+        // A dangling "-" ("Ctrl-") leaves an empty word; the minus key is written "Ctrl+-".
+        var words = Separator().Split(part);
         if (words.Any(w => w.Length == 0)) return null;
         var keys = new List<ScanKey>();
         for (var i = 0; i < words.Length;)
@@ -54,15 +53,11 @@ public sealed partial record KeyChord(IReadOnlyList<ScanKey> Keys)
             keys.Add(key);
             i += length;
         }
-        if (minus.Success && KeyTable.TryGet("-", out var minusKey)) keys.Add(minusKey);
         return keys;
     }
 
     [GeneratedRegex(@"\s*-\s*|\s+")]
     private static partial Regex Separator();
-
-    [GeneratedRegex(@"(?<=[^\s-])(\s*-\s*|\s+)-$")]
-    private static partial Regex TrailingMinus();
 
     public override string ToString() => string.Join('+', Keys.Select(k => k.Name));
 }

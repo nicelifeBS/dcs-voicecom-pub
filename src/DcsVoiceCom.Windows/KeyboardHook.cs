@@ -20,7 +20,7 @@ public sealed class KeyboardHook(Action<ushort, bool, bool> onKey) : IDisposable
     public void Start()
     {
         if (_hook != 0) return;
-        // Keys already down, e.g. the Enter that pressed the Record button, are not part of the recording.
+        // Keys already down, e.g. the Enter that pressed + Key, are not part of the recording.
         _heldBefore.Clear();
         for (var key = 1; key < 255; key++)
             if (GetAsyncKeyState(key) < 0) _heldBefore.Add((uint)key);

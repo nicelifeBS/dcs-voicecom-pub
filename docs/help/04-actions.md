@@ -13,8 +13,8 @@ Actions run in order, top to bottom, when the command is recognised.
 - **Button press.** Tick *button press* to push, hold and release (default 50 ms).
 - **+ Key.** Presses a key combination, such as `RShift+Home`. DCS must have focus. Press the keys,
   together or one by one, then click **Stop** and **OK**. `Ctrl`, then `Win`, then `F` gives `LCtrl+LWin+F`. The app
-  tells left from right Shift, Ctrl and Alt. Made a mistake? Click **Stop**, then **Record** to start over. Pressing
-  `Esc` twice quickly also stops. You can also type the names. A note tells you when a key has another name on your keyboard, like Y and Z on a German one.
+  tells left from right Shift, Ctrl and Alt. You can also type the names. A note tells you when a key has another
+  name on your keyboard, like Y and Z on a German one.
 - **+ Wait.** Waits a number of milliseconds.
 - **+ Say.** The app answers with a voice, such as "Gear up". Use `{slot}` for a spoken value, for example
   `Radio set to {freq}`. **Insert value…** adds a live cockpit value, like `Time is {clock}`. See
