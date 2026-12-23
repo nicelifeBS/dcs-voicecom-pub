@@ -36,30 +36,52 @@ public class KeyRecorderTests
         Assert.Equal("RShift+Home", _recorder.Chord.ToString());
     }
 
-    [Fact]
-    public void Keys_pressed_one_by_one_add_up()
+    /// <summary>Holds the keys of each chord in order, then lets them all go.</summary>
+    private string Press(params string[] chords)
     {
-        Down(0x1D);
-        Up(0x1D);
-        Down(0x5B, true);
-        Up(0x5B, true);
-        Down(0x21);
-        Up(0x21);
-        Assert.Equal("LCtrl+LWin+F", _recorder.Chord.ToString());
+        foreach (var chord in chords)
+        {
+            var keys = KeyChord.Parse(chord).Keys.Select(Reported).ToList();
+            foreach (var (code, extended) in keys) Down(code, extended);
+            foreach (var (code, extended) in keys) Up(code, extended);
+        }
+        return _recorder.Chord.ToString();
+    }
+
+    [Theory]
+    [InlineData("LCtrl+LWin+F", "LCtrl", "LWin", "F")] // one by one
+    [InlineData("LShift+G", "LShift+F", "LShift+G")] // next shortcut
+    [InlineData("LCtrl+G", "LShift+F", "LCtrl+G")] // other modifier
+    [InlineData("LCtrl+G", "LCtrl+F", "G")] // only another key
+    [InlineData("LCtrl", "F", "LCtrl")] // a modifier starts over
+    [InlineData("LCtrl+F", "LCtrl", "LCtrl", "F", "F")] // twice changes nothing
+    [InlineData("CapsLock+Home", "CapsLock+Home")] // held together: a custom DCS modifier
+    [InlineData("Home", "CapsLock", "Home")]
+    public void Modifiers_add_up_and_the_key_is_replaced(string expected, params string[] pressed) =>
+        Assert.Equal(expected, Press(pressed));
+
+    [Fact]
+    public void Held_keys_stay_when_the_others_change()
+    {
+        Down(0x2A); // LShift stays down
+        Press("F");
+        Assert.Equal("LShift+G", Press("G"));
+        Assert.Equal("LShift+LCtrl", Press("LCtrl"));
+        Up(0x2A);
+
+        Down(0x3A); // CapsLock stays down
+        Press("Home");
+        Assert.Equal("LShift+LCtrl+CapsLock+End", Press("End"));
     }
 
     [Fact]
-    public void Second_press_removes_the_key_and_a_third_adds_it_again()
+    public void Chord_changed_by_mouse_is_kept()
     {
-        Down(0x1D);
-        Down(0x22);
-        Up(0x22);
-        Assert.Equal(KeyRecorderResult.Changed, Down(0x22));
-        Assert.Equal(KeyRecorderResult.Ignored, Down(0x22)); // key repeat does not bring it back
-        Up(0x22);
-        Assert.Equal("LCtrl", _recorder.Chord.ToString());
-        Down(0x22);
-        Assert.Equal("LCtrl+G", _recorder.Chord.ToString());
+        Press("LShift+F");
+        _recorder.Chord = _recorder.Chord.Toggle(KeyChord.Parse("RAlt").Keys[0]).Toggle(KeyChord.Parse("LShift").Keys[0]);
+        Assert.Equal("RAlt+F", _recorder.Chord.ToString());
+        _recorder.Chord = _recorder.Chord.WithoutMainKeys();
+        Assert.Equal("RAlt+G", Press("G"));
     }
 
     private sealed class FakeTime : TimeProvider
@@ -102,7 +124,7 @@ public class KeyRecorderTests
         time.Ms = 600;
         recorder.Handle(0x01, false, up: false);
         Assert.Equal(KeyRecorderResult.Changed, recorder.Handle(0x01, false, up: true));
-        Assert.Equal("G+Esc", recorder.Chord.ToString()); // added, removed, added
+        Assert.Equal("Esc", recorder.Chord.ToString());
 
         // A double Esc now stops and leaves the recorded Esc alone.
         time.Ms = 2000;
@@ -110,7 +132,7 @@ public class KeyRecorderTests
         recorder.Handle(0x01, false, up: true);
         recorder.Handle(0x01, false, up: false);
         Assert.Equal(KeyRecorderResult.Stopped, recorder.Handle(0x01, false, up: true));
-        Assert.Equal("G+Esc", recorder.Chord.ToString());
+        Assert.Equal("Esc", recorder.Chord.ToString());
     }
 
     [Fact]

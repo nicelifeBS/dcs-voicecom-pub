@@ -7,13 +7,21 @@ public readonly record struct ScanKey(string Name, ushort ScanCode, bool Extende
 
 /// <summary>
 /// A key combination such as "RCtrl+RShift+G". Modifiers are pressed in order, the key is tapped,
-/// then modifiers are released in reverse. Left and right modifiers are distinct scan codes, so DCS
+/// then modifiers are released in reverse. With several other keys, all but the last are held like modifiers. Left and right modifiers are distinct scan codes, so DCS
 /// can tell LCtrl from RCtrl. Typed text may also use "-" or spaces and long names: "right shift-home".
 /// </summary>
 public sealed partial record KeyChord(IReadOnlyList<ScanKey> Keys)
 {
     public IEnumerable<ScanKey> Modifiers => Keys.Where(k => k.IsModifier);
     public IEnumerable<ScanKey> MainKeys => Keys.Where(k => !k.IsModifier);
+
+    /// <summary>The chord with this modifier added, or taken out when it is there.</summary>
+    public KeyChord Toggle(ScanKey modifier) =>
+        Keys.Contains(modifier)
+            ? new([.. Keys.Where(k => k != modifier)])
+            : new([.. Modifiers, modifier, .. MainKeys]);
+
+    public KeyChord WithoutMainKeys() => new([.. Modifiers]);
 
     public static KeyChord Parse(string text)
     {

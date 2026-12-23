@@ -22,7 +22,11 @@ to `RShift+Home` still has to be checked on Windows (step 0).
 |---|---|
 | Where | A new Key window for **+ Key** and for *Edit* on a key step. It replaces the text prompt. |
 | Start | **+ Key** starts recording at once. *Edit* shows the current keys; press **Record** to change them. |
-| End | Click **Stop** with the mouse, or press Esc twice within half a second (those two are not recorded). The result is every key pressed since **Record**, together or one by one, modifiers first. Pressing a key again removes it. Recording again starts over. |
+| End | Click **Stop** with the mouse, or press Esc twice within half a second (those two are not recorded). |
+| Shortcut | Modifiers (left/right Ctrl, Shift, Alt, Win) plus one key, as DCS stores it. Modifiers add up, held or one by one. A new key replaces the old one. |
+| Next shortcut | Once a key is set, pressing a modifier starts over: Shift+F, then Shift+G gives `LShift+G`. |
+| Custom DCS modifiers | DCS can use any key as a modifier. Normal keys held together are kept: `CapsLock+Home`. When sent, the first is held before the last is tapped. |
+| Removing | Mouse: click the modifier, or × next to the key. |
 | Modifier only | Allowed (`RShift` alone). |
 | Esc, Enter, Tab, Space | Recorded like any other key while recording. Record and Stop are mouse only. Enter presses OK when not recording. |
 | Nothing pressed | The old keys stay. |
@@ -35,17 +39,19 @@ to `RShift+Home` still has to be checked on Windows (step 0).
 
 ```
 +- Key step -------------------------------+
-|  Press the keys...              [ Stop ] |
-|                                          |
-|        [ RShift ]  +  [ Home ]           |
+|  Press the shortcut, then ...   [ Stop ] |
+|  Modifiers                               |
+|  [LCtrl]  [LShift]  [LAlt]  [LWin]       |
+|  [RCtrl]  [RShift]  [RAlt]  [RWin]       |
+|  Key                                     |
+|  [ Home ]                            [x] |
 |                                          |
 |  Or type: [ RShift+Home               ]  |
-|  DCS must have focus when this runs.     |
 |                       [ Cancel ] [ OK ]  |
 +------------------------------------------+
 ```
 
-Keys light up while held. A bad typed name shows a message in the window and turns **OK** off.
+The key lights up while held. A bad typed name shows a message in the window and turns **OK** off.
 
 ## How it works
 

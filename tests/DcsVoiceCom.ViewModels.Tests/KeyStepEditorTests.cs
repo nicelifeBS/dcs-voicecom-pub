@@ -44,13 +44,51 @@ public class KeyStepEditorTests
     }
 
     [Fact]
-    public void Caps_light_up_while_held()
+    public void Keys_show_while_recording()
     {
         var vm = new KeyStepEditorViewModel("", record: true);
         vm.HandleKey(0x36, true, up: false);
         vm.HandleKey(0x47, true, up: false);
         vm.HandleKey(0x47, true, up: true);
-        Assert.Equal([new KeyCap("RShift", true, false), new KeyCap("Home", false, true)], vm.Caps);
+        Assert.Equal([new KeyCap("Home", false, false)], vm.Caps);
+        Assert.Equal(["RShift"], On(vm));
+        Assert.Equal("RShift+Home", vm.Text);
+    }
+
+    private static IEnumerable<string> On(KeyStepEditorViewModel vm) => vm.Modifiers.Where(m => m.IsOn).Select(m => m.Name);
+    private static ModifierViewModel Button(KeyStepEditorViewModel vm, string name) => vm.Modifiers.Single(m => m.Name == name);
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Mouse_changes_modifiers_and_clears_the_key(bool recording)
+    {
+        var vm = new KeyStepEditorViewModel("", record: true);
+        RecordRightShiftHome(vm);
+        if (!recording) vm.StopRecording();
+
+        Button(vm, "LCtrl").IsOn = true;
+        Button(vm, "RShift").IsOn = false;
+        Assert.Equal("LCtrl+Home", vm.Text);
+        vm.ClearKeyCommand.Execute(null);
+        Assert.False(vm.HasKey);
+        Assert.Equal(["LCtrl"], On(vm));
+        vm.StopRecording();
+        Assert.Equal("LCtrl", vm.Result);
+        Button(vm, "LCtrl").IsOn = false;
+        Assert.False(vm.CanSave);
+        Button(vm, "RAlt").IsOn = true;
+        Assert.Equal("RAlt", vm.Result);
+    }
+
+    [Fact]
+    public void Buttons_leave_a_placeholder_alone()
+    {
+        var vm = new KeyStepEditorViewModel("LCtrl+{digit}", record: false);
+        Assert.False(vm.CanChange);
+        Button(vm, "RAlt").IsOn = true;
+        vm.ClearKeyCommand.Execute(null);
+        Assert.Equal("LCtrl+{digit}", vm.Result);
     }
 
     [Fact]
@@ -60,7 +98,9 @@ public class KeyStepEditorTests
         vm.RecordCommand.Execute(null);
         vm.RecordCommand.Execute(null);
         Assert.Equal("LAlt+F1", vm.Result);
-        Assert.Equal(["LAlt", "F1"], vm.Caps.Select(c => c.Name));
+        Assert.Equal("LAlt+F1", vm.Text);
+        Assert.Equal(["LAlt"], On(vm));
+        Assert.Equal(["F1"], vm.Caps.Select(c => c.Name));
         Assert.True(vm.CanSave);
 
         vm.HandleKey(0x22, false, up: false); // late event
@@ -124,7 +164,7 @@ public class KeyStepEditorTests
         vm.HandleKey(0x1C, false, up: true);
         Assert.True(vm.IsRecording);
         vm.StopRecording();
-        Assert.Equal("RShift+Home+Enter", vm.Result);
+        Assert.Equal("RShift+Enter", vm.Result);
 
         vm.StartRecording();
         RecordRightShiftHome(vm);

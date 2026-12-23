@@ -15,8 +15,9 @@ public sealed class SendInputKeySender : IKeySender
 
     public async Task SendAsync(KeyChord chord, TimeSpan hold, CancellationToken cancellationToken = default)
     {
-        var modifiers = chord.Modifiers.ToList();
-        var keys = chord.MainKeys.ToList();
+        // DCS can use any key as a modifier, so in CapsLock+Home the CapsLock has to be down before Home.
+        var modifiers = chord.Modifiers.Concat(chord.MainKeys.SkipLast(1)).ToList();
+        var keys = chord.MainKeys.TakeLast(1).ToList();
         try
         {
             Send(modifiers, up: false);

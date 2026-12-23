@@ -16,7 +16,7 @@
               ToolTip="Record the keys you press" />
       <TextBlock Text="{Binding Status}" VerticalAlignment="Center" />
     </DockPanel>
-    <Border Background="{StaticResource Field}" CornerRadius="4" BorderThickness="1" MinHeight="64" Margin="0,12,0,0" Padding="10,8">
+    <Border Background="{StaticResource Field}" CornerRadius="4" BorderThickness="1" Margin="0,12,0,0" Padding="12,10">
       <Border.Style>
         <Style TargetType="Border">
           <Setter Property="BorderBrush" Value="{StaticResource Line}" />
@@ -27,36 +27,69 @@
           </Style.Triggers>
         </Style>
       </Border.Style>
-      <ItemsControl ItemsSource="{Binding Caps}" HorizontalAlignment="Center" VerticalAlignment="Center" Focusable="False">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate>
-            <WrapPanel />
-          </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate>
-            <StackPanel Orientation="Horizontal" Margin="0,3">
-              <TextBlock Text="+" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="8,0"
-                         Visibility="{Binding HasPlus, Converter={StaticResource Visible}}" />
-              <Border CornerRadius="4" BorderThickness="1" Padding="12,5">
-                <Border.Style>
-                  <Style TargetType="Border">
-                    <Setter Property="Background" Value="{StaticResource Raised}" />
-                    <Setter Property="BorderBrush" Value="{StaticResource LineStrong}" />
-                    <Style.Triggers>
-                      <DataTrigger Binding="{Binding IsHeld}" Value="True">
-                        <Setter Property="Background" Value="{StaticResource AccentDark}" />
-                        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
-                      </DataTrigger>
-                    </Style.Triggers>
-                  </Style>
-                </Border.Style>
-                <TextBlock Text="{Binding Name}" />
-              </Border>
-            </StackPanel>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
+      <StackPanel IsEnabled="{Binding CanChange}">
+        <StackPanel.Style>
+          <Style TargetType="StackPanel">
+            <Style.Triggers>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.4" />
+              </Trigger>
+            </Style.Triggers>
+          </Style>
+        </StackPanel.Style>
+        <TextBlock Text="Modifiers" Style="{StaticResource MutedText}" Margin="0,0,0,4" />
+        <ItemsControl ItemsSource="{Binding Modifiers}" Focusable="False" Margin="-3,0">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Columns="4" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <ToggleButton Content="{Binding Name}" IsChecked="{Binding IsOn}" Focusable="False" Margin="3" Padding="4,5"
+                            ToolTip="Click to add or remove" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="Key" Style="{StaticResource MutedText}" Margin="0,8,0,4" />
+        <DockPanel MinHeight="38">
+          <Button DockPanel.Dock="Right" Content="×" Style="{StaticResource Small}" Focusable="False" VerticalAlignment="Center"
+                  Command="{Binding ClearKeyCommand}" Visibility="{Binding HasKey, Converter={StaticResource Visible}}"
+                  ToolTip="Remove the key" />
+          <TextBlock Text="{Binding NoKeyText}" Style="{StaticResource MutedText}" VerticalAlignment="Center"
+                     Visibility="{Binding HasKey, Converter={StaticResource Visible}, ConverterParameter=invert}" />
+          <ItemsControl ItemsSource="{Binding Caps}" VerticalAlignment="Center" Focusable="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <StackPanel Orientation="Horizontal" Margin="0,3">
+                  <TextBlock Text="+" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="8,0"
+                             Visibility="{Binding HasPlus, Converter={StaticResource Visible}}" />
+                  <Border CornerRadius="4" BorderThickness="1" Padding="12,5">
+                    <Border.Style>
+                      <Style TargetType="Border">
+                        <Setter Property="Background" Value="{StaticResource Raised}" />
+                        <Setter Property="BorderBrush" Value="{StaticResource LineStrong}" />
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding IsHeld}" Value="True">
+                            <Setter Property="Background" Value="{StaticResource AccentDark}" />
+                            <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </Border.Style>
+                    <TextBlock Text="{Binding Name}" />
+                  </Border>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </DockPanel>
+      </StackPanel>
     </Border>
     <TextBlock Text="{Binding Error}" Foreground="{StaticResource Bad}" TextWrapping="Wrap" Margin="0,8,0,0"
                Visibility="{Binding Error, Converter={StaticResource NotEmpty}}" />

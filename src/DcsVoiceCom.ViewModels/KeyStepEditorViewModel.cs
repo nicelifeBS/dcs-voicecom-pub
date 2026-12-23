@@ -3,8 +3,27 @@ using DcsVoiceCom.Input;
 
 namespace DcsVoiceCom.ViewModels;
 
-/// <summary>One key drawn in the Key window.</summary>
+/// <summary>One key other than a modifier, drawn in the Key window.</summary>
 public sealed record KeyCap(string Name, bool IsHeld, bool HasPlus);
+
+/// <summary>One modifier button in the Key window; clicking it adds or removes the modifier.</summary>
+public sealed class ModifierViewModel(ScanKey key, Action<ScanKey> toggle) : ObservableObject
+{
+    private bool _isOn;
+
+    public string Name => key.Name;
+
+    public bool IsOn
+    {
+        get => _isOn;
+        set
+        {
+            if (value != _isOn) toggle(key);
+        }
+    }
+
+    internal void Show(KeyChord? chord) => SetProperty(ref _isOn, chord?.Keys.Contains(key) ?? false, nameof(IsOn));
+}
 
 /// <summary>
 /// The keys of one key step, recorded or typed. The window installs the keyboard hook while
@@ -12,6 +31,8 @@ public sealed record KeyCap(string Name, bool IsHeld, bool HasPlus);
 /// </summary>
 public sealed class KeyStepEditorViewModel : ObservableObject
 {
+    private static readonly string[] ModifierNames = ["LCtrl", "LShift", "LAlt", "LWin", "RCtrl", "RShift", "RAlt", "RWin"];
+
     private Func<ScanKey, char?> _localCharacter = _ => null;
     private KeyRecorder? _recorder;
     private KeyChord? _chord;
@@ -24,12 +45,20 @@ public sealed class KeyStepEditorViewModel : ObservableObject
     public KeyStepEditorViewModel(string initial, bool record)
     {
         _text = initial;
+        Modifiers = [.. ModifierNames.Select(n => new ModifierViewModel(KeyChord.Parse(n).Keys[0], k => Change(c => c.Toggle(k))))];
+        ClearKeyCommand = new RelayCommand(() => Change(c => c.WithoutMainKeys()));
         RecordCommand = new RelayCommand(() => { if (IsRecording) StopRecording(); else StartRecording(); });
         Check();
         if (record) StartRecording();
     }
 
     public RelayCommand RecordCommand { get; }
+
+    /// <summary>Takes out the key and leaves the modifiers.</summary>
+    public RelayCommand ClearKeyCommand { get; }
+
+    /// <summary>The left modifiers, then the right ones.</summary>
+    public IReadOnlyList<ModifierViewModel> Modifiers { get; }
 
     /// <summary>What a key types on the user's keyboard layout, for <see cref="Note"/>. Set by the window.</summary>
     public Func<ScanKey, char?> LocalCharacter
@@ -41,20 +70,28 @@ public sealed class KeyStepEditorViewModel : ObservableObject
         }
     }
 
+    /// <summary>The keys besides the modifiers, normally one.</summary>
     public ObservableCollection<KeyCap> Caps { get; } = [];
+
+    public bool HasKey => Caps.Count > 0;
+    public string NoKeyText => IsRecording ? "Press a key" : "No key";
+
+    /// <summary>The buttons can't change text with a {placeholder} or a typing mistake; they would wipe it.</summary>
+    public bool CanChange => IsRecording || _chord != null || string.IsNullOrWhiteSpace(Text);
 
     public bool IsRecording => _recorder != null;
     public string RecordLabel => IsRecording ? "Stop" : "Record";
-    public string Status => IsRecording ? "Press keys, together or one by one, then click Stop" : "Keys to press";
+    public string Status => IsRecording ? "Press the shortcut, then click Stop" : "Shortcut";
 
-    public string Hint => IsRecording ? "Press a key again to remove it. Esc twice quickly also stops." : "DCS must have focus when the step runs.";
+    public string Hint => IsRecording ? "Click a modifier or × to remove it. Esc twice quickly also stops." : "DCS must have focus when the step runs.";
 
+    /// <summary>The keys as text: typed, or while recording the keys so far.</summary>
     public string Text
     {
-        get => _text;
+        get => _recorder?.Chord.ToString() ?? _text;
         set
         {
-            if (SetProperty(ref _text, value)) Check();
+            if (!IsRecording && SetProperty(ref _text, value)) Check();
         }
     }
 
@@ -84,7 +121,7 @@ public sealed class KeyStepEditorViewModel : ObservableObject
         _recorder = new KeyRecorder();
         Error = null;
         Note = null;
-        ShowCaps(_recorder.Chord);
+        ShowKeys(_recorder.Chord);
         RecordingChanged();
     }
 
@@ -93,11 +130,7 @@ public sealed class KeyStepEditorViewModel : ObservableObject
     {
         if (_recorder is not { } recorder) return;
         _recorder = null;
-        if (recorder.Chord is { Keys.Count: > 0 } chord)
-        {
-            _text = chord.ToString();
-            OnPropertyChanged(nameof(Text));
-        }
+        if (recorder.Chord is { Keys.Count: > 0 } chord) _text = chord.ToString();
         Check();
         if (error != null) Error = error;
         RecordingChanged();
@@ -114,11 +147,26 @@ public sealed class KeyStepEditorViewModel : ObservableObject
                 break;
             case KeyRecorderResult.Changed:
                 if (!up) Error = null;
-                ShowCaps(recorder.Chord);
+                ShowKeys(recorder.Chord);
                 break;
             case KeyRecorderResult.Stopped:
                 StopRecording();
                 break;
+        }
+    }
+
+    /// <summary>A change by mouse, while recording or not.</summary>
+    private void Change(Func<KeyChord, KeyChord> change)
+    {
+        if (!CanChange) return;
+        if (_recorder is { } recorder)
+        {
+            recorder.Chord = change(recorder.Chord);
+            ShowKeys(recorder.Chord);
+        }
+        else
+        {
+            Text = change(_chord ?? new KeyChord([])).ToString();
         }
     }
 
@@ -128,10 +176,11 @@ public sealed class KeyStepEditorViewModel : ObservableObject
         OnPropertyChanged(nameof(RecordLabel));
         OnPropertyChanged(nameof(Status));
         OnPropertyChanged(nameof(Hint));
+        OnPropertyChanged(nameof(NoKeyText));
         OnPropertyChanged(nameof(CanSave));
     }
 
-    /// <summary>Reads <see cref="Text"/> into the chord, the caps, the error and the note.</summary>
+    /// <summary>Reads <see cref="Text"/> into the chord, the buttons, the error and the note.</summary>
     private void Check()
     {
         _chord = null;
@@ -149,7 +198,7 @@ public sealed class KeyStepEditorViewModel : ObservableObject
         }
         Error = error;
         Note = _chord is null ? null : LayoutNote(_chord);
-        ShowCaps(_chord);
+        ShowKeys(_chord);
         OnPropertyChanged(nameof(CanSave));
     }
 
@@ -164,10 +213,13 @@ public sealed class KeyStepEditorViewModel : ObservableObject
         return differ.Count == 0 ? null : $"DCS uses US key names: {string.Join(", ", differ)}.";
     }
 
-    private void ShowCaps(KeyChord? chord)
+    private void ShowKeys(KeyChord? chord)
     {
+        foreach (var modifier in Modifiers) modifier.Show(chord);
         Caps.Clear();
-        if (chord is null) return;
-        foreach (var key in chord.Keys) Caps.Add(new KeyCap(key.Name, _recorder?.IsHeld(key) ?? false, Caps.Count > 0));
+        foreach (var key in chord?.MainKeys ?? []) Caps.Add(new KeyCap(key.Name, _recorder?.IsHeld(key) ?? false, Caps.Count > 0));
+        OnPropertyChanged(nameof(HasKey));
+        OnPropertyChanged(nameof(CanChange));
+        OnPropertyChanged(nameof(Text));
     }
 }

@@ -16,8 +16,10 @@ public enum KeyRecorderResult
 }
 
 /// <summary>
-/// Builds a <see cref="KeyChord"/> from key events: every key pressed so far. It makes no difference whether
-/// the keys are held together or pressed and released one by one. Pressing a key again takes it out.
+/// Builds a <see cref="KeyChord"/> from key events: modifiers (Ctrl, Shift, Alt, Win) plus one other key.
+/// Modifiers add up, held or pressed one by one. The other key replaces the one before, unless that one is still held:
+/// DCS can use any key as a modifier, so CapsLock+Home stays together. A modifier pressed after a finished shortcut
+/// starts a new one.
 /// </summary>
 public sealed class KeyRecorder(TimeProvider? time = null)
 {
@@ -33,8 +35,16 @@ public sealed class KeyRecorder(TimeProvider? time = null)
     private List<ScanKey> _beforeEscape = [];
     private bool _stopping;
 
-    /// <summary>The keys so far, modifiers first, each group in the order pressed.</summary>
-    public KeyChord Chord => new([.. _pressed.Where(k => k.IsModifier), .. _pressed.Where(k => !k.IsModifier)]);
+    /// <summary>The keys so far, modifiers first, each group in the order pressed. Set it to change them by mouse.</summary>
+    public KeyChord Chord
+    {
+        get => new([.. _pressed.Where(k => k.IsModifier), .. _pressed.Where(k => !k.IsModifier)]);
+        set
+        {
+            _pressed.Clear();
+            _pressed.AddRange(value.Keys);
+        }
+    }
 
     public bool IsHeld(ScanKey key) => _held.Contains(key);
 
@@ -55,11 +65,17 @@ public sealed class KeyRecorder(TimeProvider? time = null)
             _pressed.AddRange(_beforeEscape);
             return KeyRecorderResult.Stopped;
         }
-        if (!_held.Add(key)) return KeyRecorderResult.Ignored;
+        if (_held.Contains(key)) return KeyRecorderResult.Ignored;
         CountEscape(key);
-        if (!_pressed.Remove(key)) _pressed.Add(key);
+        if (!key.IsModifier) _pressed.RemoveAll(k => !k.IsModifier && !IsHeld(k));
+        else if (IsFinished) _pressed.RemoveAll(k => !IsHeld(k));
+        _held.Add(key);
+        if (!_pressed.Contains(key)) _pressed.Add(key);
         return KeyRecorderResult.Changed;
     }
+
+    /// <summary>There is a key besides the modifiers, and it was let go.</summary>
+    private bool IsFinished => _pressed.Any(k => !k.IsModifier) && !_pressed.Any(k => !k.IsModifier && IsHeld(k));
 
     private void CountEscape(ScanKey key)
     {

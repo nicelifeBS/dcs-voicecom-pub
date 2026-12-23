@@ -257,7 +257,7 @@ Fields, types and defaults are in the [Schema reference](#step-fields). This is 
 |---|---|
 | `bios` | Any DCS-BIOS argument: value, `INC`, `DEC`, `TOGGLE`, `+3200`. `skip_if_already` skips when the output already equals a numeric `arg`. With `press_ms` it is a **button press**: sends `arg` (push in), waits `press_ms`, then sends `release` (default `0`). The release is sent even when the command is cancelled. `arg` and `release` must differ, and `press_ms` must be 0 or more. |
 | `bios_until` | Steps a knob and reads back until `output` (default `control`) is within `tolerance` of `target × scale`; stops when it overshoots; refused after `max_steps`. |
-| `key` | Scan-code chord such as `RCtrl+RShift+G`; left/right modifiers are distinct. DCS must have focus. |
+| `key` | Scan-code chord such as `RCtrl+RShift+G`; left/right modifiers are distinct. With two normal keys (`CapsLock+Home`) the first is held like a modifier. DCS must have focus. |
 | `wait` | Fixed delay in `ms`. |
 | `wait_for` | Waits until a [condition](#conditions) is true (`until`); on timeout the sequence stops and plays *refused*. |
 | `if` | Runs `then` or `else` depending on a [condition](#conditions). |
