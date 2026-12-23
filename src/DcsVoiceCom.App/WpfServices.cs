@@ -31,6 +31,8 @@ public sealed class WpfDialogs(Func<Window?> owner) : IDialogs
 
     public bool ShowSay(SayEditorViewModel editor) => new SayWindow(editor) { Owner = OwnerWindow() }.ShowDialog() == true;
 
+    public bool ShowKeys(KeyStepEditorViewModel editor) => new KeyWindow(editor) { Owner = OwnerWindow() }.ShowDialog() == true;
+
     public bool ShowTtsValues(TtsValuesEditorViewModel editor) => new TtsValuesWindow(editor) { Owner = OwnerWindow() }.ShowDialog() == true;
 
     private MessageBoxResult Show(string title, string message, MessageBoxButton buttons) =>

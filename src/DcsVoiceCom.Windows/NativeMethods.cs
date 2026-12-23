@@ -14,6 +14,26 @@ internal static partial class NativeMethods
     public const uint SndFilename = 0x00020000;
     public const uint SndMemory = 0x0004;
 
+    public const int WhKeyboardLowLevel = 13;
+    public const uint HookExtended = 0x01;
+    public const uint HookInjected = 0x10;
+    public const uint HookKeyUp = 0x80;
+    public const uint MapScanToVirtualKey = 3;
+    public const uint MapVirtualKeyToChar = 2;
+
+    public delegate nint HookProc(int code, nint wParam, nint lParam);
+
+    /// <summary>KBDLLHOOKSTRUCT.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct KeyboardHookEvent
+    {
+        public uint VirtualKey;
+        public uint ScanCode;
+        public uint Flags;
+        public uint Time;
+        public nint ExtraInfo;
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     public struct NativeInput
     {
@@ -51,6 +71,25 @@ internal static partial class NativeMethods
 
     [LibraryImport("user32.dll", SetLastError = true)]
     public static partial uint SendInput(uint count, [In] NativeInput[] inputs, int size);
+
+    [LibraryImport("user32.dll", EntryPoint = "SetWindowsHookExW", SetLastError = true)]
+    public static partial nint SetWindowsHookEx(int id, HookProc proc, nint module, uint threadId);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool UnhookWindowsHookEx(nint hook);
+
+    [LibraryImport("user32.dll")]
+    public static partial nint CallNextHookEx(nint hook, int code, nint wParam, nint lParam);
+
+    [LibraryImport("user32.dll")]
+    public static partial short GetAsyncKeyState(int virtualKey);
+
+    [LibraryImport("user32.dll", EntryPoint = "MapVirtualKeyW")]
+    public static partial uint MapVirtualKey(uint code, uint mapType);
+
+    [LibraryImport("kernel32.dll", EntryPoint = "GetModuleHandleW", StringMarshalling = StringMarshalling.Utf16)]
+    public static partial nint GetModuleHandle(string? name);
 
     [LibraryImport("kernel32.dll")]
     public static partial nint GetConsoleWindow();

@@ -1,0 +1,75 @@
+<Window x:Class="DcsVoiceCom.App.KeyWindow" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:DcsVoiceCom.App"
+        Title="Key step" Width="460" SizeToContent="Height" WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        ShowInTaskbar="False" Style="{StaticResource {x:Type Window}}">
+  <Window.Resources>
+    <local:BoolToVisibility x:Key="Visible" />
+  </Window.Resources>
+  <StackPanel Margin="20">
+    <DockPanel>
+      <Button x:Name="RecordButton" DockPanel.Dock="Right" Content="{Binding RecordLabel}" Command="{Binding RecordCommand}" MinWidth="80"
+              ToolTip="Record the keys you press" />
+      <TextBlock Text="{Binding Status}" VerticalAlignment="Center" />
+    </DockPanel>
+    <Border Background="{StaticResource Field}" CornerRadius="4" BorderThickness="1" MinHeight="64" Margin="0,12,0,0" Padding="10,8">
+      <Border.Style>
+        <Style TargetType="Border">
+          <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding IsRecording}" Value="True">
+              <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </Border.Style>
+      <ItemsControl ItemsSource="{Binding Caps}" HorizontalAlignment="Center" VerticalAlignment="Center" Focusable="False">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <StackPanel Orientation="Horizontal" Margin="0,3">
+              <TextBlock Text="+" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="8,0"
+                         Visibility="{Binding HasPlus, Converter={StaticResource Visible}}" />
+              <Border CornerRadius="4" BorderThickness="1" Padding="12,5">
+                <Border.Style>
+                  <Style TargetType="Border">
+                    <Setter Property="Background" Value="{StaticResource Raised}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource LineStrong}" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding IsHeld}" Value="True">
+                        <Setter Property="Background" Value="{StaticResource AccentDark}" />
+                        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding Name}" />
+              </Border>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Border>
+    <TextBlock Text="{Binding Error}" Foreground="{StaticResource Bad}" TextWrapping="Wrap" Margin="0,8,0,0"
+               Visibility="{Binding HasError, Converter={StaticResource Visible}}" />
+    <TextBlock Text="{Binding Note}" Foreground="{StaticResource Accent}" TextWrapping="Wrap" Margin="0,8,0,0"
+               Visibility="{Binding HasNote, Converter={StaticResource Visible}}" />
+    <DockPanel Margin="0,14,0,0">
+      <TextBlock Text="Or type" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="0,0,10,0" />
+      <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsNotRecording}"
+               ToolTip="For example RShift+Home, LAlt+F1 or Space" />
+    </DockPanel>
+    <TextBlock Text="DCS must have focus when the step runs." Style="{StaticResource MutedText}" Margin="0,8,0,0" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+      <Button Content="Cancel" IsCancel="True" Margin="0,0,8,0" MinWidth="80" />
+      <Button x:Name="OkButton" Content="OK" IsDefault="True" Style="{StaticResource Primary}" MinWidth="80"
+              IsEnabled="{Binding CanSave}" Click="Ok_Click" />
+    </StackPanel>
+  </StackPanel>
+</Window>

@@ -53,6 +53,18 @@ internal sealed class FakeDialogs : IDialogs
 
     public bool ShowSay(SayEditorViewModel editor) => OnSay?.Invoke(editor) ?? false;
 
+    /// <summary>Runs on the Key window instead of showing it. Unset, the next prompt answer is typed into it.</summary>
+    public Func<KeyStepEditorViewModel, bool>? OnKeys { get; set; }
+
+    public bool ShowKeys(KeyStepEditorViewModel editor)
+    {
+        if (OnKeys != null) return OnKeys(editor);
+        if (PromptAnswers.Count == 0 || PromptAnswers.Dequeue() is not { } typed) return false;
+        editor.StopRecording();
+        editor.Text = typed;
+        return editor.CanSave;
+    }
+
     /// <summary>Runs on the TTS values window instead of showing it; return true for OK.</summary>
     public Func<TtsValuesEditorViewModel, bool>? OnTtsValues { get; set; }
 

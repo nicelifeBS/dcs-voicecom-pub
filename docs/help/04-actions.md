@@ -11,7 +11,9 @@ Actions run in order, top to bottom, when the command is recognised.
 - **DCS-BIOS step.** Sets a cockpit control. Add one from the *Add DCS-BIOS command* panel.
   *skip if already* does nothing when the switch is already there.
 - **Button press.** Tick *button press* to push, hold and release (default 50 ms).
-- **+ Key.** Presses a key combination, such as `RCtrl+G`. DCS must have focus.
+- **+ Key.** Presses a key combination, such as `RShift+Home`. DCS must have focus. Press the keys and let go; the app
+  tells left from right Shift, Ctrl and Alt. Click **Record** to try again, or type the names. A note tells you when a
+  key has another name on your keyboard, like Y and Z on a German one.
 - **+ Wait.** Waits a number of milliseconds.
 - **+ Say.** The app answers with a voice, such as "Gear up". Use `{slot}` for a spoken value, for example
   `Radio set to {freq}`. **Insert value…** adds a live cockpit value, like `Time is {clock}`. See

@@ -26,6 +26,9 @@ stand-ins, and DCS, DCS-BIOS definitions and speech are offline.
 - **Editor:** name, phrases (one per line, with `[a;b]` alternatives and `{slots}`), a preview of what they expand to,
   problems in red, Enabled/Critical, and the steps in order: reorder, edit, remove, *skip if already* on DCS-BIOS
   steps, + Key, + Wait, + Say, + Enter value, and *Edit as JSON* for `if`/`wait_for`/`bios_until`. Double-click a step to edit it.
+- **Key window:** opens from *+ Key* (recording at once) or a key step's Edit. Shows the pressed keys, lit while held;
+  the chord is done when all keys are up. **Record**/**Stop**, or type the names. A keyboard hook runs only while
+  recording and stops when the window loses focus. A note shows keys that are named differently on the user's layout.
 - **Say window:** opens from *+ Say* or a say step's Edit. A text field with the hint "Use {slot} for spoken values",
   and **Play** for a preview: placeholders play as their slot name ("Radio set to freq"), so no real values are needed.
   Without a Windows voice Play is off and the note says how to add one; the step can still be saved.

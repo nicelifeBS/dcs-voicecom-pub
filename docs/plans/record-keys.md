@@ -1,6 +1,9 @@
 # Plan: Record keys
 
-Status: planned. Issue: https://github.com/nicelifeBS/dcs-voicecom-pub/issues/36
+Status: built on branch `claude/record-keys`. Still to check on Windows: step 0, sending `NumLock` and `Pause`, and the by-hand tests.
+Wine adds an extra left Ctrl/Shift/Alt to every right one, so right-hand keys can only be judged on Windows.
+
+Issue: https://github.com/nicelifeBS/dcs-voicecom-pub/issues/36
 
 ## Goal
 
@@ -95,7 +98,3 @@ Cases to handle:
 
 - Joystick buttons as a key step.
 - Sequences of several chords in one recording. Use one key step for each.
-
-## Open questions
-
-- Is showing the US name (with a note) fine for non-US keyboards, or should the window show the user's own key label too?

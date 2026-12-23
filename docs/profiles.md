@@ -392,9 +392,11 @@ while the radio shows a frequency). A keypad step stays as it is until its field
 
 A new push-to-talk press cancels a running sequence.
 
-Key names: `LCtrl RCtrl LShift RShift LAlt RAlt LWin RWin`, `A`-`Z`, `0`-`9`, `F1`-`F12`, `Esc Tab Enter Space Backspace
-CapsLock ScrollLock Insert Delete Home End PageUp PageDown Up Down Left Right Minus Equals LBracket RBracket Semicolon
-Apostrophe Grave Backslash Comma Period Slash`, `Num0`-`Num9 NumDecimal NumMultiply NumMinus NumPlus NumDivide NumEnter`.
+Key names: `LCtrl RCtrl LShift RShift LAlt RAlt LWin RWin`, `A`-`Z`, `0`-`9`, `F1`-`F15`, `Esc Tab Enter Space Backspace
+CapsLock ScrollLock NumLock Pause PrintScreen Menu Insert Delete Home End PageUp PageDown Up Down Left Right Minus Equals
+LBracket RBracket Semicolon Apostrophe Grave Backslash Comma Period Slash`, `Oem102` (the `<` key on European keyboards),
+`Num0`-`Num9 NumDecimal NumMultiply NumMinus NumPlus NumDivide NumEnter`.
+Long names, `-` and spaces work too: `right shift-home` is `RShift+Home`.
 
 ## Seeding
 
