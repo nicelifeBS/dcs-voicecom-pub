@@ -24,6 +24,8 @@ Actions run in order, top to bottom, when the command is recognised.
 - **+ Enter value.** Dials a spoken number into a radio. See [Enter value](06-enter-value.md).
 - **Edit as JSON.** For conditions and waits on cockpit state.
 
+![The Key window, recording a shortcut](images/key-step.png)
+
 Use ↑ ↓ to reorder. Double-click a step to edit it.
 
 > **Tip:** Tick *Dry run* in the Log to see the steps without sending them.
