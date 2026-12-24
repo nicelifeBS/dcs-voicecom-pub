@@ -91,6 +91,13 @@ crop "$SHOTS/editor.png" "$OUT/actions.png" 584 462 418 200
 cp "$SHOTS/enter-value.png" "$OUT/enter-value.png"
 "$D" click 1083 800; "$D" wait 2
 
+# Key window, recording RShift+Home. RShift is clicked: Wine adds an extra LShift when it is pressed.
+"$D" click 625 508; "$D" waitwin '^Key step$'
+"$D" key Home; "$D" click 666 380; "$D" click 720 270; "$D" wait 2
+"$D" sswin '^Key step$' key-step >/dev/null
+cp "$SHOTS/key-step.png" "$OUT/key-step.png"
+"$D" click 795 581; "$D" wait 2
+
 # Seed window with two panels ticked.
 "$D" click 442 83; "$D" waitwin 'Seed'
 "$D" click 260 208; "$D" click 260 248; "$D" wait 1
