@@ -29,7 +29,8 @@ stand-ins, and DCS, DCS-BIOS definitions and speech are offline.
 - **Key window:** opens from *+ Key* (recording at once) or a key step's Edit. Eight modifier buttons and one key.
   Modifiers add up, held or one by one; a new key replaces the old one, unless both are held (`CapsLock+Home`, for
   custom DCS modifiers). A modifier pressed after the key starts a new shortcut. Click a modifier to add or remove it,
-  × to remove the key, or type the names. Recording runs until a click on **Stop** or Esc twice within half a second.
+  × to remove the key, or type the names. Recording runs until a click on **OK**, **Cancel** (keeps the old
+  keys) or **Stop**, or Esc twice within half a second.
   The Record/Stop button is mouse only, so Enter and Space can be recorded; otherwise Enter presses OK. A keyboard hook
   runs only while recording and stops when the window loses focus. A note shows keys that are named differently on the
   user's layout.

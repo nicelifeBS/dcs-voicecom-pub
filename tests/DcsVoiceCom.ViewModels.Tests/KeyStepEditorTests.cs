@@ -23,10 +23,10 @@ public class KeyStepEditorTests
             Assert.True(vm.IsRecording);
             Assert.False(vm.CanSave);
             RecordRightShiftHome(vm);
-            Assert.True(vm.IsRecording); // only Stop ends it
-            Assert.False(vm.CanSave);
-            vm.RecordCommand.Execute(null);
-            return vm.CanSave;
+            Assert.True(vm.IsRecording); // letting go does not end it
+            Assert.True(vm.CanSave);
+            vm.StopRecording(); // what OK does
+            return true;
         };
         editor.AddKeyCommand.Execute(null);
         var step = Assert.IsType<KeyStep>(Assert.Single(command.Steps));
@@ -36,8 +36,9 @@ public class KeyStepEditorTests
         {
             Assert.False(vm.IsRecording);
             Assert.Equal("RShift+Home", vm.Text);
-            vm.Text = "F1";
-            return false;
+            vm.StartRecording();
+            vm.HandleKey(0x22, false, up: false);
+            return false; // Cancel while recording
         };
         editor.EditStepCommand.Execute(editor.Steps[0]);
         Assert.Equal("RShift+Home", step.Keys);
@@ -105,6 +106,18 @@ public class KeyStepEditorTests
 
         vm.HandleKey(0x22, false, up: false); // late event
         Assert.Equal("LAlt+F1", vm.Result);
+    }
+
+    [Fact]
+    public void Ok_while_recording_without_a_key_keeps_the_old_keys()
+    {
+        var vm = new KeyStepEditorViewModel("LAlt+{digit}", record: false);
+        vm.StartRecording();
+        Assert.True(vm.CanSave);
+        vm.StopRecording();
+        Assert.Equal("LAlt+{digit}", vm.Result);
+
+        Assert.False(new KeyStepEditorViewModel("", record: true).CanSave);
     }
 
     [Fact]

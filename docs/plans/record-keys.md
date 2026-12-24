@@ -22,7 +22,7 @@ to `RShift+Home` still has to be checked on Windows (step 0).
 |---|---|
 | Where | A new Key window for **+ Key** and for *Edit* on a key step. It replaces the text prompt. |
 | Start | **+ Key** starts recording at once. *Edit* shows the current keys; press **Record** to change them. |
-| End | Click **Stop** with the mouse, or press Esc twice within half a second (those two are not recorded). |
+| End | Click **OK** (takes the keys and closes), **Cancel** (keeps the old keys and closes) or **Stop** (stays open), or press Esc twice within half a second (those two are not recorded). |
 | Shortcut | Modifiers (left/right Ctrl, Shift, Alt, Win) plus one key, as DCS stores it. Modifiers add up, held or one by one. A new key replaces the old one. |
 | Next shortcut | Once a key is set, pressing a modifier starts over: Shift+F, then Shift+G gives `LShift+G`. |
 | Custom DCS modifiers | DCS can use any key as a modifier. Normal keys held together are kept: `CapsLock+Home`. When sent, the first is held before the last is tapped. |
@@ -39,7 +39,7 @@ to `RShift+Home` still has to be checked on Windows (step 0).
 
 ```
 +- Key step -------------------------------+
-|  Press the shortcut, then ...   [ Stop ] |
+|  Press the shortcut, then click OK       |
 |  Modifiers                               |
 |  [LCtrl]  [LShift]  [LAlt]  [LWin]       |
 |  [RCtrl]  [RShift]  [RAlt]  [RWin]       |
@@ -47,7 +47,7 @@ to `RShift+Home` still has to be checked on Windows (step 0).
 |  [ Home ]                            [x] |
 |                                          |
 |  Or type: [ RShift+Home               ]  |
-|                       [ Cancel ] [ OK ]  |
+|  [ Stop ]             [ Cancel ] [ OK ]  |
 +------------------------------------------+
 ```
 

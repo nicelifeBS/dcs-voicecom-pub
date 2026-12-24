@@ -81,9 +81,9 @@ public sealed class KeyStepEditorViewModel : ObservableObject
 
     public bool IsRecording => _recorder != null;
     public string RecordLabel => IsRecording ? "Stop" : "Record";
-    public string Status => IsRecording ? "Press the shortcut, then click Stop" : "Shortcut";
+    public string Status => IsRecording ? "Press the shortcut, then click OK" : "Shortcut";
 
-    public string Hint => IsRecording ? "Click a modifier or × to remove it. Esc twice quickly also stops." : "DCS must have focus when the step runs.";
+    public string Hint => IsRecording ? "Click a modifier or × to remove it. Esc twice quickly stops recording." : "DCS must have focus when the step runs.";
 
     /// <summary>The keys as text: typed, or while recording the keys so far.</summary>
     public string Text
@@ -109,12 +109,16 @@ public sealed class KeyStepEditorViewModel : ObservableObject
         private set => SetProperty(ref _note, value);
     }
 
-    public bool CanSave => !IsRecording && (_chord != null || HasPlaceholder);
+    /// <summary>
+    /// OK also works while recording; the window then calls <see cref="StopRecording"/> first, which keeps the keys
+    /// from before when nothing was pressed.
+    /// </summary>
+    public bool CanSave => _recorder?.Chord.Keys.Count > 0 || _chord != null || HasPlaceholder;
 
-    /// <summary>The keys as saved in the step. Text with a {placeholder} is kept as typed.</summary>
-    public string Result => _chord?.ToString() ?? Text.Trim();
+    /// <summary>The keys as saved in the step, once recording has stopped. Text with a {placeholder} is kept as typed.</summary>
+    public string Result => _chord?.ToString() ?? _text.Trim();
 
-    private bool HasPlaceholder => Text.Contains('{');
+    private bool HasPlaceholder => _text.Contains('{');
 
     public void StartRecording()
     {
@@ -177,7 +181,6 @@ public sealed class KeyStepEditorViewModel : ObservableObject
         OnPropertyChanged(nameof(Status));
         OnPropertyChanged(nameof(Hint));
         OnPropertyChanged(nameof(NoKeyText));
-        OnPropertyChanged(nameof(CanSave));
     }
 
     /// <summary>Reads <see cref="Text"/> into the chord, the buttons, the error and the note.</summary>
@@ -199,7 +202,6 @@ public sealed class KeyStepEditorViewModel : ObservableObject
         Error = error;
         Note = _chord is null ? null : LayoutNote(_chord);
         ShowKeys(_chord);
-        OnPropertyChanged(nameof(CanSave));
     }
 
     private string? LayoutNote(KeyChord chord)
@@ -220,6 +222,7 @@ public sealed class KeyStepEditorViewModel : ObservableObject
         foreach (var key in chord?.MainKeys ?? []) Caps.Add(new KeyCap(key.Name, _recorder?.IsHeld(key) ?? false, Caps.Count > 0));
         OnPropertyChanged(nameof(HasKey));
         OnPropertyChanged(nameof(CanChange));
+        OnPropertyChanged(nameof(CanSave));
         OnPropertyChanged(nameof(Text));
     }
 }

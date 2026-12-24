@@ -10,12 +10,7 @@
     <local:NotEmptyToVisibility x:Key="NotEmpty" />
   </Window.Resources>
   <StackPanel Margin="20">
-    <DockPanel>
-      <!-- Mouse only: Enter and Space are keys to record, so they must not press Record or Stop. -->
-      <Button DockPanel.Dock="Right" Focusable="False" Content="{Binding RecordLabel}" Command="{Binding RecordCommand}" MinWidth="80"
-              ToolTip="Record the keys you press" />
-      <TextBlock Text="{Binding Status}" VerticalAlignment="Center" />
-    </DockPanel>
+    <TextBlock Text="{Binding Status}" />
     <Border Background="{StaticResource Field}" CornerRadius="4" BorderThickness="1" Margin="0,12,0,0" Padding="12,10">
       <Border.Style>
         <Style TargetType="Border">
@@ -101,10 +96,13 @@
                ToolTip="For example RShift+Home, LAlt+F1 or Space" />
     </DockPanel>
     <TextBlock Text="{Binding Hint}" Style="{StaticResource MutedText}" Margin="0,8,0,0" />
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
-      <Button Content="Cancel" IsCancel="True" Margin="0,0,8,0" MinWidth="80" />
-      <Button Content="OK" IsDefault="True" Style="{StaticResource Primary}" MinWidth="80"
+    <DockPanel Margin="0,18,0,0" LastChildFill="False">
+      <!-- Mouse only: Enter and Space are keys to record, so they must not press Record or Stop. -->
+      <Button Content="{Binding RecordLabel}" Command="{Binding RecordCommand}" Focusable="False" MinWidth="80"
+              ToolTip="Record the keys you press" />
+      <Button DockPanel.Dock="Right" Content="OK" IsDefault="True" Style="{StaticResource Primary}" MinWidth="80"
               IsEnabled="{Binding CanSave}" Click="Ok_Click" />
-    </StackPanel>
+      <Button DockPanel.Dock="Right" Content="Cancel" IsCancel="True" Margin="0,0,8,0" MinWidth="80" />
+    </DockPanel>
   </StackPanel>
 </Window>

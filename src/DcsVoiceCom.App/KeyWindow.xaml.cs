@@ -46,5 +46,9 @@ public partial class KeyWindow : Window
         }
     }
 
-    private void Ok_Click(object sender, RoutedEventArgs e) => DialogResult = true;
+    private void Ok_Click(object sender, RoutedEventArgs e)
+    {
+        _editor.StopRecording();
+        DialogResult = true;
+    }
 }

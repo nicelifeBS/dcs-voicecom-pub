@@ -12,7 +12,7 @@ Actions run in order, top to bottom, when the command is recognised.
   *skip if already* does nothing when the switch is already there.
 - **Button press.** Tick *button press* to push, hold and release (default 50 ms).
 - **+ Key.** Presses a shortcut, such as `RShift+Home`. DCS must have focus. Press the keys, together or one by one,
-  then click **Stop** and **OK**. A shortcut is any number of modifiers (left or right Ctrl, Shift, Alt, Win) and one
+  then click **OK**. A shortcut is any number of modifiers (left or right Ctrl, Shift, Alt, Win) and one
   key. A new key replaces the old one. Click a modifier to add or remove it, and **×** to remove the key. If DCS uses
   another key as a modifier, hold both: `CapsLock+Home`. You can also type the names. A note tells you when a key has
   another name on your keyboard, like Y and Z on a German one.
