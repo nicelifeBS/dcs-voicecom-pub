@@ -26,6 +26,14 @@ stand-ins, and DCS, DCS-BIOS definitions and speech are offline.
 - **Editor:** name, phrases (one per line, with `[a;b]` alternatives and `{slots}`), a preview of what they expand to,
   problems in red, Enabled/Critical, and the steps in order: reorder, edit, remove, *skip if already* on DCS-BIOS
   steps, + Key, + Wait, + Say, + Enter value, and *Edit as JSON* for `if`/`wait_for`/`bios_until`. Double-click a step to edit it.
+- **Key window:** opens from *+ Key* (recording at once) or a key step's Edit. Eight modifier buttons and one key.
+  Modifiers add up, held or one by one; a new key replaces the old one, unless both are held (`CapsLock+Home`, for
+  custom DCS modifiers). A modifier pressed after the key starts a new shortcut. Click a modifier to add or remove it,
+  × to remove the key, or type the names. Recording runs until a click on **OK**, **Cancel** (keeps the old
+  keys) or **Stop**, or Esc twice within half a second.
+  The Record/Stop button is mouse only, so Enter and Space can be recorded; otherwise Enter presses OK. A keyboard hook
+  runs only while recording and stops when the window loses focus. A note shows keys that are named differently on the
+  user's layout.
 - **Say window:** opens from *+ Say* or a say step's Edit. A text field with the hint "Use {slot} for spoken values",
   and **Play** for a preview: placeholders play as their slot name ("Radio set to freq"), so no real values are needed.
   Without a Windows voice Play is off and the note says how to add one; the step can still be saved.

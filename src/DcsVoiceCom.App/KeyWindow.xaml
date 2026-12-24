@@ -1,0 +1,108 @@
+<Window x:Class="DcsVoiceCom.App.KeyWindow" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:DcsVoiceCom.App"
+        Title="Key step" Width="460" SizeToContent="Height" WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        ShowInTaskbar="False" Style="{StaticResource {x:Type Window}}">
+  <Window.Resources>
+    <local:BoolToVisibility x:Key="Visible" />
+    <local:NotEmptyToVisibility x:Key="NotEmpty" />
+  </Window.Resources>
+  <StackPanel Margin="20">
+    <TextBlock Text="{Binding Status}" />
+    <Border Background="{StaticResource Field}" CornerRadius="4" BorderThickness="1" Margin="0,12,0,0" Padding="12,10">
+      <Border.Style>
+        <Style TargetType="Border">
+          <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding IsRecording}" Value="True">
+              <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </Border.Style>
+      <StackPanel IsEnabled="{Binding CanChange}">
+        <StackPanel.Style>
+          <Style TargetType="StackPanel">
+            <Style.Triggers>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.4" />
+              </Trigger>
+            </Style.Triggers>
+          </Style>
+        </StackPanel.Style>
+        <TextBlock Text="Modifiers" Style="{StaticResource MutedText}" Margin="0,0,0,4" />
+        <ItemsControl ItemsSource="{Binding Modifiers}" Focusable="False" Margin="-3,0">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Columns="4" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <ToggleButton Content="{Binding Name}" IsChecked="{Binding IsOn}" Focusable="False" Margin="3" Padding="4,5"
+                            ToolTip="Click to add or remove" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="Key" Style="{StaticResource MutedText}" Margin="0,8,0,4" />
+        <DockPanel MinHeight="38">
+          <Button DockPanel.Dock="Right" Content="×" Style="{StaticResource Small}" Focusable="False" VerticalAlignment="Center"
+                  Command="{Binding ClearKeyCommand}" Visibility="{Binding HasKey, Converter={StaticResource Visible}}"
+                  ToolTip="Remove the key" />
+          <TextBlock Text="{Binding NoKeyText}" Style="{StaticResource MutedText}" VerticalAlignment="Center"
+                     Visibility="{Binding HasKey, Converter={StaticResource Visible}, ConverterParameter=invert}" />
+          <ItemsControl ItemsSource="{Binding Caps}" VerticalAlignment="Center" Focusable="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <StackPanel Orientation="Horizontal" Margin="0,3">
+                  <TextBlock Text="+" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="8,0"
+                             Visibility="{Binding HasPlus, Converter={StaticResource Visible}}" />
+                  <Border CornerRadius="4" BorderThickness="1" Padding="12,5">
+                    <Border.Style>
+                      <Style TargetType="Border">
+                        <Setter Property="Background" Value="{StaticResource Raised}" />
+                        <Setter Property="BorderBrush" Value="{StaticResource LineStrong}" />
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding IsHeld}" Value="True">
+                            <Setter Property="Background" Value="{StaticResource AccentDark}" />
+                            <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </Border.Style>
+                    <TextBlock Text="{Binding Name}" />
+                  </Border>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </DockPanel>
+      </StackPanel>
+    </Border>
+    <TextBlock Text="{Binding Error}" Foreground="{StaticResource Bad}" TextWrapping="Wrap" Margin="0,8,0,0"
+               Visibility="{Binding Error, Converter={StaticResource NotEmpty}}" />
+    <TextBlock Text="{Binding Note}" Foreground="{StaticResource Accent}" TextWrapping="Wrap" Margin="0,8,0,0"
+               Visibility="{Binding Note, Converter={StaticResource NotEmpty}}" />
+    <DockPanel Margin="0,14,0,0">
+      <TextBlock Text="Or type" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="0,0,10,0" />
+      <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsRecording}"
+               ToolTip="For example RShift+Home, LAlt+F1 or Space" />
+    </DockPanel>
+    <TextBlock Text="{Binding Hint}" Style="{StaticResource MutedText}" Margin="0,8,0,0" />
+    <DockPanel Margin="0,18,0,0" LastChildFill="False">
+      <!-- Mouse only: Enter and Space are keys to record, so they must not press Record or Stop. -->
+      <Button Content="{Binding RecordLabel}" Command="{Binding RecordCommand}" Focusable="False" MinWidth="80"
+              ToolTip="Record the keys you press" />
+      <Button DockPanel.Dock="Right" Content="OK" IsDefault="True" Style="{StaticResource Primary}" MinWidth="80"
+              IsEnabled="{Binding CanSave}" Click="Ok_Click" />
+      <Button DockPanel.Dock="Right" Content="Cancel" IsCancel="True" Margin="0,0,8,0" MinWidth="80" />
+    </DockPanel>
+  </StackPanel>
+</Window>

@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text.Json;
 using DcsVoiceCom.Editing;
-using DcsVoiceCom.Input;
 using DcsVoiceCom.Phrases;
 using DcsVoiceCom.Profiles;
 
@@ -333,7 +332,7 @@ public sealed class CommandEditorViewModel : ObservableObject
 
     private void AddKey()
     {
-        var keys = PromptKeys("");
+        var keys = AskKeys("");
         if (keys is null) return;
         Command.Steps.Add(new KeyStep { Keys = keys });
         StepsChanged();
@@ -417,7 +416,7 @@ public sealed class CommandEditorViewModel : ObservableObject
                 bios.Arg = arg.Trim();
                 break;
             case KeyStep key:
-                var keys = PromptKeys(key.Keys);
+                var keys = AskKeys(key.Keys);
                 if (keys is null) return;
                 key.Keys = keys;
                 break;
@@ -451,22 +450,11 @@ public sealed class CommandEditorViewModel : ObservableObject
         StepsChanged();
     }
 
-    private string? PromptKeys(string initial)
+    /// <summary>Opens the Key window; the keys to save, or null when cancelled. A new step records at once.</summary>
+    private string? AskKeys(string initial)
     {
-        while (true)
-        {
-            var text = _dialogs.Prompt("Key step", "Keys, e.g. RCtrl+RShift+G, LAlt+F1, Space (left/right modifiers are distinct)", initial);
-            if (string.IsNullOrWhiteSpace(text)) return null;
-            try
-            {
-                return KeyChord.Parse(text.Trim()).ToString();
-            }
-            catch (FormatException ex)
-            {
-                if (!_dialogs.Confirm("Unknown key", ex.Message + "\n\nTry again?")) return null;
-                initial = text;
-            }
-        }
+        var editor = new KeyStepEditorViewModel(initial, record: initial.Length == 0);
+        return _dialogs.ShowKeys(editor) ? editor.Result : null;
     }
 
     private int? PromptMs(int initial)

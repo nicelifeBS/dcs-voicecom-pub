@@ -185,11 +185,10 @@ public class EditorTests
     }
 
     [Fact]
-    public void Unknown_key_asks_again_or_gives_up()
+    public void Unknown_key_adds_no_step()
     {
         var (editor, command, dialogs, _) = Create();
         dialogs.PromptAnswers.Enqueue("Hyper+G");
-        dialogs.ConfirmAnswers.Enqueue(false);
         editor.AddKeyCommand.Execute(null);
         Assert.Empty(command.Steps);
     }
