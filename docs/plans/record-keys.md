@@ -1,6 +1,6 @@
 # Plan: Record keys
 
-Status: built on branch `claude/record-keys`. Still to check on Windows: step 0, sending `NumLock` and `Pause`, and the by-hand tests.
+Status: built, released in v1.0.2. Confirmed working on Windows by the project owner.
 Wine adds an extra left Ctrl/Shift/Alt to every right one, so right-hand keys can only be judged on Windows.
 
 Issue: https://github.com/nicelifeBS/dcs-voicecom-pub/issues/36
@@ -13,8 +13,7 @@ key step.
 ## Why the issue happens
 
 `RShift+Home` is already a valid key step. The user has to know that exact spelling: "right shift-home" fails, because
-only `+` separates keys and `right shift` is not a known name. This was read from the code. Whether DCS then reacts
-to `RShift+Home` still has to be checked on Windows (step 0).
+only `+` separates keys and `right shift` is not a known name. This was read from the code.
 
 ## Proposed decisions
 
